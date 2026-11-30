@@ -21,8 +21,10 @@ function sbq.refreshHumanoidParameters()
 
 	sbq.settings = sbq._Settings.new(
 		sb.jsonMerge(
-			speciesConfig.sbqSettingsConfig or {},
-			humanoidConfig.sbqSettingsConfig or {},
+			sb.jsonMerge(
+				speciesConfig.sbqSettingsConfig or {},
+				humanoidConfig.sbqSettingsConfig or {}
+			),
 			sbqSettingsConfig()
 		),
 		sbq.settings:save(),
@@ -323,9 +325,13 @@ function sbq.doTransformation(newIdentity, duration, forceIdentity, forceCustomi
 	generatedIdentity.parameters = generatedParameters
 
 	newIdentity = sb.jsonMerge(
-		generatedIdentity,
-		newIdentity,
-		forceIdentity and {} or storage.wr_speciesIdentities[newIdentity.species] or {},
+		sb.jsonMerge(
+			sb.jsonMerge(
+				generatedIdentity,
+				newIdentity
+			),
+			forceIdentity and {} or storage.wr_speciesIdentities[newIdentity.species] or {}
+		),
 		{ gender = newIdentity.gender } -- preserve new gender if applicable
 	)
 

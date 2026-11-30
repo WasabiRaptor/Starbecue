@@ -10,10 +10,16 @@ function _Settings.new(settingsConfig, storedSettings, entityType, readOnly)
 	setmetatable(self, _Settings)
 	self.settingsConfig = settingsConfig
 	self.overrideSettings = sb.jsonMerge(
-		sbq.config.overrideSettings.any or {},
-		sbq.config.overrideSettings[entityType] or {},
-		(settingsConfig.overrideSettings or {}).any or {},
-		(settingsConfig.overrideSettings or {})[entityType] or {},
+		sb.jsonMerge(
+			sb.jsonMerge(
+				sb.jsonMerge(
+					sbq.config.overrideSettings.any or {},
+					sbq.config.overrideSettings[entityType] or {}
+				),
+				(settingsConfig.overrideSettings or {}).any or {}
+			),
+			(settingsConfig.overrideSettings or {})[entityType] or {}
+		),
 		world.getProperty("sbqOverrideSettings_" .. entityType) or world.getProperty("sbqOverrideSettings_any") or {}
 	)
 	self.lockedSettings = {}
@@ -33,8 +39,10 @@ function _Settings.new(settingsConfig, storedSettings, entityType, readOnly)
 	end
 
 	self.invalidSettings = sb.jsonMerge(
-		(settingsConfig.invalidSettings or {}).any or {},
-		(settingsConfig.invalidSettings or {})[entityType] or {},
+		sb.jsonMerge(
+			(settingsConfig.invalidSettings or {}).any or {},
+			(settingsConfig.invalidSettings or {})[entityType] or {}
+		),
 		world.getProperty("sbqInvalidSettings_" .. entityType) or world.getProperty("sbqInvalidSettings_any") or {}
 	)
 	if entityType == "player" then
@@ -44,9 +52,13 @@ function _Settings.new(settingsConfig, storedSettings, entityType, readOnly)
 	end
 
 	self.defaultSettings = sb.jsonMerge(
-		(sbq.config.defaultSettings or {}).any or {},
-		(sbq.config.defaultSettings or {})[entityType] or {},
-		(settingsConfig.defaultSettings or {}).any or {},
+		sb.jsonMerge(
+			sb.jsonMerge(
+				(sbq.config.defaultSettings or {}).any or {},
+				(sbq.config.defaultSettings or {})[entityType] or {}
+			),
+			(settingsConfig.defaultSettings or {}).any or {}
+		),
 		(settingsConfig.defaultSettings or {})[entityType] or {}
 	)
 
@@ -163,7 +175,7 @@ function _Settings:save()
 end
 
 function _Settings:export(exportSettings)
-	local squashed = sb.jsonMerge(self.defaultSettings, self.storedSettings, self.overrideSettings)
+	local squashed = sb.jsonMerge(sb.jsonMerge(self.defaultSettings, self.storedSettings), self.overrideSettings)
 	if (not exportSettings) then
 		return root.makeCurrentVersionedJson("sbqSettings", squashed)
 	end

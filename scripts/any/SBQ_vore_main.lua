@@ -238,7 +238,7 @@ function sbq.actionList(context, target)
 		local success, failReason, time = sbq.SpeciesScript:actionAvailable(action.action, target, table.unpack(action.args or {}))
 		local actionData = sbq.SpeciesScript:getAction(action.action)
 		if (not sbq.config.dontDisplayAction[tostring(failReason)]) and not (action.noDisplay or (actionData.menuData or {}).noDisplay or {})[context] then
-			table.insert(list, sb.jsonMerge(actionData.menuData, {available = success}, action))
+			table.insert(list, sb.jsonMerge(sb.jsonMerge(actionData.menuData, {available = success}), action))
 		end
 	end
 	return list
@@ -924,7 +924,7 @@ function sbq._SpeciesScript:addLocation(name, config)
 	if not sbq.config.locations[name] then
 		sbq.logError("Location '%s' must be defined in '/sbq.config:locations' as well.")
 	end
-	local location = sb.jsonMerge(sbq.config.defaultLocationData, sbq.config.locations[name], config, sbq.voreConfig.locationOverrides or {})
+	local location = sb.jsonMerge(sb.jsonMerge(sb.jsonMerge(sbq.config.defaultLocationData, sbq.config.locations[name]), config), sbq.voreConfig.locationOverrides or {})
 	location.tag = name
 	location.key = name
 	location.name = location.name or (":"..name)

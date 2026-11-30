@@ -54,8 +54,10 @@ function init()
 	local humanoidConfig = npc.humanoidConfig()
 	sbq.settings = sbq._Settings.new(
 		sb.jsonMerge(
-			speciesConfig.sbqSettingsConfig or {},
-			humanoidConfig.sbqSettingsConfig or {},
+			sb.jsonMerge(
+				speciesConfig.sbqSettingsConfig or {},
+				humanoidConfig.sbqSettingsConfig or {}
+			),
 			sbqSettingsConfig()
 		),
 		storage.sbqSettings or config.getParameter("sbqSettings"),

@@ -23,7 +23,8 @@ function init()
 				hideTFsettings = true,
 				hideUpgrades = true,
 				hideStripping = true,
-			}
+			},
+			{}
 		),
 		storage.sbqSettings or config.getParameter("sbqSettings"),
 		entity.entityType()

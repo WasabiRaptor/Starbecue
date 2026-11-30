@@ -42,7 +42,8 @@ function init()
 	storage.sbqUpgrades = storage.sbqUpgrades or config.getParameter("sbqUpgrades") or {}
 	sbq.settings = sbq._Settings.new(
 		sb.jsonMerge(
-			config.getParameter("sbqSettingsConfig")
+			config.getParameter("sbqSettingsConfig"),
+			{}
 		),
 		storage.sbqSettings or config.getParameter("sbqSettings"),
 		entity.entityType()

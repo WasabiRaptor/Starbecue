@@ -32,7 +32,7 @@ function build(directory, config, parameters, level, seed)
 		end
 
 		local imagePath = config.orientations[1].image
-		local replaceTags = sb.jsonMerge(config.imageKeys, parameters.imageKeys or {}, {
+		local replaceTags = sb.jsonMerge(sb.jsonMerge(config.imageKeys, parameters.imageKeys or {}), {
 			variant = tostring(math.random(1, config.spriteVariants or 1))
 		})
 		for k, v in pairs(preyIdentity or {}) do

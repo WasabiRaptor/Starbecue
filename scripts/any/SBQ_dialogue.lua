@@ -83,19 +83,24 @@ function dialogueProcessor.processDialogueResults(i)
 	results.buttonText = results.buttonText or "[...]"
 	local targetName = results.target and world.entityExists(results.target) and (sbq.entityName(results.target) .. "^reset;")
 	results.tags = sb.jsonMerge(
-		{
-			dialoguePath = dialogue.path or "",
-			dialogueRedirect = dialogue.redirect or "",
-			sourceName = (results.name or "") .. "^reset;",
-			targetName = targetName,
-			entityName = targetName,
-			entityname = targetName,
-			dontSpeak = "", love = "", slowlove = "", confused = "", sleepy = "", sad = "",
-		},
-		results.tags or {},
-		sbq.replaceConfigTags(dialogueProcessor.getPronouns(results.source), { t = "source" }),
+		sb.jsonMerge(
+			sb.jsonMerge(
+				{
+					dialoguePath = dialogue.path or "",
+					dialogueRedirect = dialogue.redirect or "",
+					sourceName = (results.name or "") .. "^reset;",
+					targetName = targetName,
+					entityName = targetName,
+					entityname = targetName,
+					dontSpeak = "", love = "", slowlove = "", confused = "", sleepy = "", sad = "",
+				},
+				results.tags or {}
+			),
+			sbq.replaceConfigTags(dialogueProcessor.getPronouns(results.source), { t = "source" })
+		),
 		sbq.replaceConfigTags(dialogueProcessor.getPronouns(results.target), { t = "target" })
 	)
+	
 	return results
 end
 
@@ -197,6 +202,7 @@ function dialogueProcessor.getDialogueBranch(path, settings, eid, dialogueTree, 
 				dialogue.result[k] = (dialogue.result[k] or 0) + v
 			end
 		end
+		-- ?????? TODO look into why I did this?
 		dialogue.queue = sb.jsonMerge({}, {})
 	end
 	return finished or dialogueTree.finished or false, dialogueTree, dialogueTreeTop
