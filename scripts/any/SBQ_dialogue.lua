@@ -69,13 +69,13 @@ function dialogueProcessor.processDialogueResults(i)
 
 	results.source = results.source or sbq.entityId()
 	if type(results.source) == "string" then
-		results.source = world.uniqueEntityId(results.source)
+		results.source = nil -- world.uniqueEntityId(results.source)
 	end
 	results.name = results.name or sbq.entityName(results.source)
 
 	results.target = results.target or dialogue.target
 	if type(results.target) == "string" then
-		results.target = world.uniqueEntityId(results.target)
+		results.target = nil -- world.uniqueEntityId(results.target)
 	end
 
 	results.portrait = results.portrait or sbq.defaultPortrait
@@ -168,7 +168,7 @@ function dialogueProcessor.getDialogueBranch(path, settings, eid, dialogueTree, 
 				eid = sbq.entityId()
 				settings = sbq.settings.read
 			else
-				eid = world.uniqueEntityId(dialogueTree.settings)
+				-- eid = world.uniqueEntityId(dialogueTree.settings)
 				if eid and world.entityExists(eid) then
 					settings = sbq.getPublicProperty(eid, "sbqPublicSettings")
 				end

@@ -16,7 +16,7 @@ end
 
 function pollSpecies()
   -- Must use a message to get the info we want
-  local eid = world.uniqueEntityId(quest.parameters().questGiver.uniqueId)
+  local eid -- = world.uniqueEntityId(quest.parameters().questGiver.uniqueId)
   if eid then
     storage.currentSpecies = world.entitySpecies(eid)
   end

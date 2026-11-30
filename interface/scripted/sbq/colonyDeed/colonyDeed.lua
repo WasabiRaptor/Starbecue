@@ -12,7 +12,6 @@ require "/interface/scripted/sbq/colonyDeed/generateItemCard.lua"
 
 local drawable
 function init()
-	drawable = pane.drawable()
 	sbq.refreshDeedPage()
 	_ENV.lockedDeed:setChecked(storage.locked or false)
 	_ENV.hiddenDeed:setChecked(storage.hidden or false)
@@ -169,7 +168,7 @@ function sbq.refreshDeedPage()
 	for i, tenant in ipairs(storage.occupier.tenants or {}) do
 		local name = ((tenant.overrides or {}).identity or {}).name or ""
 		local portrait
-		local id = world.uniqueEntityId(tenant.uniqueId)
+		local id -- = world.uniqueEntityId(tenant.uniqueId)
 		if id then
 			portrait = world.entityPortrait(id, "full")
 		else
@@ -177,8 +176,8 @@ function sbq.refreshDeedPage()
 		end
 		local canvasSize = {43,60}
 		if portrait then
-			local bounds = rect.size(drawable.boundBoxAll(portrait, true) or {0,0,0,0})
-			canvasSize = { math.max(canvasSize[1], bounds[1]), math.max(canvasSize[2], bounds[2]) }
+			-- local bounds = rect.size(drawable.boundBoxAll(portrait, true) or {0,0,0,0})
+			-- canvasSize = { math.max(canvasSize[1], bounds[1]), math.max(canvasSize[2], bounds[2]) }
 		end
 		canvasSize[1] = math.max(canvasSize[1], mg.measureString(name)[1])
 		if tenant.stolenBy then
@@ -230,12 +229,12 @@ function sbq.refreshDeedPage()
 		end
 		canvas:clear()
 		if portrait then
-			local bounds = drawable.boundBoxAll(portrait, true) or {0,0,0,0}
-			local center = rect.center(bounds)
-			canvas:drawJsonDrawables(portrait, vec2.sub(vec2.div(canvasWidget.size, 2), center))
+			-- local bounds = drawable.boundBoxAll(portrait, true) or {0,0,0,0}
+			-- local center = rect.center(bounds)
+			-- canvas:drawJsonDrawables(portrait, vec2.sub(vec2.div(canvasWidget.size, 2), center))
 		end
 		function settings:onClick()
-			local id = world.uniqueEntityId(tenant.uniqueId)
+			local id -- = world.uniqueEntityId(tenant.uniqueId)
 			if not id then sbq.playErrorSound() return end
 			sbq.addRPC(world.sendEntityMessage(id, "sbqSettingsPageData", player.id()), function(data)
 				if (not data) or ((not player.isAdmin()) and data.parentEntityData[2] and (entity.uniqueId() ~= data.parentEntityData[1])) then
@@ -247,7 +246,7 @@ function sbq.refreshDeedPage()
 			end)
 		end
 		function customize:onClick()
-			local id = world.uniqueEntityId(tenant.uniqueId)
+			local id -- = world.uniqueEntityId(tenant.uniqueId)
 			if not id then sbq.playErrorSound() return end
 			local entityUserData = world.entity(id)
 			local entityType = entityUserData:type()
@@ -304,11 +303,11 @@ function sbq.refreshDeedPage()
 			local overrideConfig = sb.jsonMerge(npcConfig, tenant.overrides)
 			tenant.overrides.scriptConfig.uniqueId = sbq.query(overrideConfig, {"scriptConfig", "uniqueId"}) or sb.makeUuid()
 			tenant.uniqueId = tenant.overrides.scriptConfig.uniqueId
-			if world.uniqueEntityId(tenant.uniqueId) then
-				sbq.playErrorSound()
-				interface.queueMessage(sbq.getString(":npcAlreadyExists"))
-				return false
-			end
+			-- if world.uniqueEntityId(tenant.uniqueId) then
+			-- 	sbq.playErrorSound()
+			-- 	interface.queueMessage(sbq.getString(":npcAlreadyExists"))
+			-- 	return false
+			-- end
 			for _, v in pairs(storage.occupier.tenants) do
 				if v.uniqueId == tenant.uniqueId then
 					sbq.playErrorSound()

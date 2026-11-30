@@ -144,7 +144,7 @@ function update(dt)
 		and (not (occupantData.flags.newOccupant or occupantData.flags.releasing))
 		and sbq.timer("missingPredCheck", sbq.config.missingPredCheck) and occupantData.predUUID
 	then
-		local eid = world.uniqueEntityId(occupantData.predUUID)
+		local eid -- = world.uniqueEntityId(occupantData.predUUID)
 		if eid then
 			if not sbq.namedRPCList.missingPredFound then
 				sbq.addNamedRPC("missingPredFound", world.sendEntityMessage(eid, "sbqReceiveOccupant", sb.jsonMerge(occupantData,{entityId = entity.id()})), function (response)
@@ -170,7 +170,7 @@ function update(dt)
 					occupantData = root.loadVersionedJson(occupantData, "sbqOccupantStorage")
 				end
 				if occupantData then
-					local eid = world.uniqueEntityId(occupantData.predUUID)
+					local eid -- = world.uniqueEntityId(occupantData.predUUID)
 					if not eid then
 						status.setStatusProperty("sbqOccupantStorage", nil)
 						status.clearPersistentEffects("sbqMissingPred")

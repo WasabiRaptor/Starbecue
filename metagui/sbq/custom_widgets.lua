@@ -46,9 +46,7 @@ local mg = metagui ---@diagnostic disable-line: undefined-global
 local widgets = mg.widgetTypes
 local mkwidget = mg.mkwidget
 
-local drawable
 function init()
-	drawable = pane.drawable()
 	function mg.setTitle(s)
 		mg.cfg.title = mg.formatText(s)
 		mg.queueFrameRedraw()

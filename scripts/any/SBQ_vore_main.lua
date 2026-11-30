@@ -2027,7 +2027,7 @@ function sbq._Occupant:refreshLocation(name, subLocation, force)
 	local parent, recruitUUID, following = sbq.parentEntity()
 	local crewPred
 	if parent then
-		local eid = world.uniqueEntityId(parent)
+		local eid -- = world.uniqueEntityId(parent)
 		if eid then
 			crewPred = following and (world.entityType(eid) == "player")
 		end
@@ -2629,7 +2629,7 @@ function _CapturedOccupant:respawn()
 	local parent, recruitUUID, following = sbq.parentEntity()
 	local crewPred
 	if parent then
-		local eid = world.uniqueEntityId(parent)
+		local eid -- = world.uniqueEntityId(parent)
 		if eid then
 			crewPred = following and (world.entityType(eid) == "player")
 		end
