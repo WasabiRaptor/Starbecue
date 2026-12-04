@@ -73,47 +73,6 @@ function update(dt)
 	end
 	old.update(dt)
 
-	if sbq.loungingIn() or sbq.timerRunning("missingPredCheck") or (not entity.id()) then return end
-	if occupantData
-		and (not (occupantData.flags.newOccupant or occupantData.flags.releasing))
-		and sbq.timer("missingPredCheck", sbq.config.missingPredCheck) and occupantData.predUUID
-	then
-		local eid -- = world.uniqueEntityId(occupantData.predUUID)
-		if eid then
-			if not sbq.namedRPCList.missingPredFound then
-				sbq.addNamedRPC("missingPredFound", world.sendEntityMessage(eid, "sbqReceiveOccupant", sb.jsonMerge(occupantData,{entityId = entity.id()})), function (response)
-					if response then
-						local success, reason = table.unpack(response)
-						if not success then
-							if reason ~= "inactive" then
-								occupantData = nil
-								status.setStatusProperty("sbqOccupantStorage", nil)
-								status.clearPersistentEffects("sbqMissingPred")
-							end
-						else
-							occupantData = nil
-						end
-					end
-				end)
-			end
-		else
-			status.setPersistentEffects("sbqMissingPred",{"sbqMissingPred"})
-			sbq.timer("missingPredEscape", sbq.config.missingPredTimeout, function()
-				occupantData = status.statusProperty("sbqOccupantStorage")
-				if occupantData then
-					occupantData = root.loadVersionedJson(occupantData, "sbqOccupantStorage")
-				end
-				if occupantData then
-					local eid -- = world.uniqueEntityId(occupantData.predUUID)
-					if not eid then
-						status.setStatusProperty("sbqOccupantStorage", nil)
-						status.clearPersistentEffects("sbqMissingPred")
-					end
-				end
-			end)
-			sbq.logInfo(("Could not find pred '%s' time remaining: %s"):format(occupantData.predUUID, sbq.timerRemaining("missingPredEscape")))
-		end
-	end
 end
 
 function uninit()

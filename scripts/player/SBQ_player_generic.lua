@@ -322,65 +322,6 @@ function update(dt)
 
 	sbq.update(dt)
 
-	if sbq.loungingIn() or sbq.timerRunning("missingPredCheck") or (not entity.id()) then return end
-	if not occupantData then
-		occupantData = status.statusProperty("sbqOccupantStorage")
-		if occupantData then
-			occupantData = root.loadVersionedJson(occupantData, "sbqOccupantStorage")
-		end
-	end
-	if occupantData
-		and (not (occupantData.flags.newOccupant or occupantData.flags.releasing))
-		and sbq.timer("missingPredCheck", sbq.config.missingPredCheck) and occupantData.predUUID
-	then
-		local eid -- = world.uniqueEntityId(occupantData.predUUID)
-		if eid then
-			if not sbq.namedRPCList.missingPredFound then
-				sbq.addNamedRPC("missingPredFound", world.sendEntityMessage(eid, "sbqReceiveOccupant", sb.jsonMerge(occupantData,{entityId = entity.id()})), function (response)
-					if response then
-						local success, reason = table.unpack(response)
-						if not success then
-							if reason ~= "inactive" then
-								occupantData = nil
-								status.setStatusProperty("sbqOccupantStorage", nil)
-								status.clearPersistentEffects("sbqMissingPred")
-							end
-						else
-							occupantData = nil
-						end
-					end
-				end)
-			end
-		else
-			status.setPersistentEffects("sbqMissingPred", { "sbqMissingPred" })
-			if not ((player.getProperty("sbqPredWarpAttempted") or 0) >= sbq.config.missingPredWarpAttempts) and (occupantData.playerPred or occupantData.crewPred) and sbq.timer("missingPredWarp", sbq.config.missingPredWarpDelay) then
-				if occupantData.playerPred then
-					pcall(player.warp("player:" .. occupantData.predUUID, "beam"))
-				elseif occupantData.crewPred and (occupantData.parentUUID ~= player.uniqueId()) then
-					pcall(player.warp("player:" .. occupantData.parentUUID, "beam"))
-				end
-				player.setProperty("sbqPredWarpAttempted", (player.getProperty("sbqPredWarpAttempted") or 0) + 1)
-			elseif not sbq.namedRPCList.missingPredCheck then
-				sbq.addNamedRPC("missingPredCheck", player.confirm({
-					paneLayout = "/interface/windowconfig/portraitconfirmation.config:paneLayout",
-					icon = "/interface/confirmation/confirmationicon.png",
-					title = sbq.getString(":missingPred"),
-					message = sbq.getString(":missingPredPrompt"),
-					okCaption = sbq.getString(":missingPredEscape"),
-					cancelCaption = sbq.getString(":missingPredWait"),
-					images = { portrait = player.getProperty("sbqPredPortrait") or jarray() }
-				}), function(escape)
-					if escape then
-						status.setStatusProperty("sbqOccupantStorage", nil)
-						status.clearPersistentEffects("sbqMissingPred")
-						occupantData = nil
-					else
-						player.setProperty("sbqPredWarpAttempted", 0)
-					end
-				end)
-			end
-		end
-	end
 end
 
 function uninit()
