@@ -23,7 +23,7 @@ function init()
 
 	sbq.targetPosition = player.aimPosition
 	sbq.loungingIn = player.loungingIn
-	sbq.resetLounging = player.resetLounging
+	sbq.resetLounging = player.stopLounging
 	sbq.species = player.species
 	sbq.gender = player.gender
 	sbq.humanoid = player
