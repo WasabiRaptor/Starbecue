@@ -163,6 +163,40 @@ function dialogueBox.validateOption(option)
 	end }
 end
 
+local function scaleMat3(mat, scalar)
+	return {
+		{
+			mat[1][1] * scalar[1],
+			mat[1][2] * scalar[1],
+			mat[1][3] * scalar[1],
+		},
+		{			
+			mat[2][1] * scalar[2],
+			mat[2][2] * scalar[2],
+			mat[2][3] * scalar[2],
+		},
+		{
+			mat[3][1],
+			mat[3][2],
+			mat[3][3],
+		}
+	}
+end
+
+local function scaleDrawables(drawables, scalar, scaleCenter)
+	for _, drawable in ipairs(drawables) do
+		if drawable.image then
+			drawable.transformation = scaleMat3(drawable.transformation, scalar)
+		elseif drawable.line then
+			drawable.line = vec2.mul(drawable.line, scalar)
+		elseif drawable.poly then
+			drawable.poly = poly.scale(drawable.poly, scalar)
+		end
+		drawable.position = vec2.add(vec2.mul(vec2.sub(drawable.position, scaleCenter), scalar), scaleCenter)
+	end
+	return drawables
+end
+
 local dismissTime
 function dialogueBox.refresh(path, dialogueTree, dialogueTreeTop)
 	if path then
@@ -196,7 +230,7 @@ function dialogueBox.refresh(path, dialogueTree, dialogueTreeTop)
 		canvas:clear()
 		local portrait = world.entityPortrait(results.source, results.entityPortrait)
 		if portrait then
-			-- canvas:drawJsonDrawables(drawable.scaleAll(portrait, { 4, 4 }), vec2.sub(vec2.div(_ENV.entityPortraitCanvas.size, 2), { 0, 6 * 4 }))
+			canvas:drawJsonDrawables(scaleDrawables(portrait, { 4, 4 }, {0,0}), vec2.sub(vec2.div(_ENV.entityPortraitCanvas.size, 2), { 0, 6 * 4 }))
 		end
 	else
 		_ENV.imagePortrait:setVisible(false)
