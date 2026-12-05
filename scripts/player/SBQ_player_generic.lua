@@ -20,6 +20,7 @@ function init()
 	storage = storage or {}
 	storage.sbqSettings = storage.sbqSettings or player.getProperty("sbqSettingsStorage")
 	storage.sbqUpgrades = storage.sbqUpgrades or player.getProperty("sbqUpgradesStorage")
+	storage.sbqCapturedOccupants = storage.sbqCapturedOccupants or player.getProperty("sbqCapturedOccupants")
 
 	sbq.targetPosition = player.aimPosition
 	sbq.loungingIn = player.loungingIn
@@ -343,6 +344,7 @@ function uninit()
 	for _, capturedOccupant in ipairs(sbq.Occupants.captured) do
 		table.insert(storage.sbqCapturedOccupants, capturedOccupant:save())
 	end
+	player.setProperty("sbqCapturedOccupants", storage.sbqCapturedOccupants)
 end
 
 function refreshHumanoidParameters()
