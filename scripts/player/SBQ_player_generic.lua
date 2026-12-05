@@ -36,8 +36,12 @@ function init()
 	sbq.pronouns = root.assetJson("/sbqPronouns.config")
 
 	for _, v in ipairs(storage.sbqCapturedOccupants or {}) do
-		table.insert(sbq.Occupants.captured, sbq._CapturedOccupant.new(v))
 		sbq.Occupants.queueHudRefresh = true
+		local newOccupant = sbq._CapturedOccupant.new(v)
+		table.insert(sbq.Occupants.captured, newOccupant)
+		if newOccupant.temp then
+			-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
+		end
 	end
 
 	local speciesConfig = root.speciesConfig(player.species())
@@ -333,6 +337,9 @@ function uninit()
 	player.setProperty("sbqSettingsStorage", storage.sbqSettings)
 	player.setProperty("sbqUpgradesStorage", storage.sbqUpgrades)
 	storage.sbqCapturedOccupants = jarray()
+	for _, tempCaptured in ipairs(sbq.Occupants.list) do
+		table.insert(storage.sbqCapturedOccupants, tempCaptured:save())
+	end
 	for _, capturedOccupant in ipairs(sbq.Occupants.captured) do
 		table.insert(storage.sbqCapturedOccupants, capturedOccupant:save())
 	end
@@ -413,22 +420,25 @@ function sbq.collapseEssenceStacks()
 	end
 end
 
+-- non functional
 function teleportOut()
-	local occupantData = status.statusProperty("sbqOccupantStorage")
-	if occupantData then
-		occupantData = root.loadVersionedJson(occupantData, "sbqOccupantStorage")
-	end
-	if occupantData and not (occupantData.playerPred or occupantData.crewPred) then
-		status.setStatusProperty("sbqOccupantStorage", nil)
-		status.clearPersistentEffects("sbqMissingPred")
-	end
-	for i, occupant in ipairs(sbq.Occupants.list) do
-		if world.entityType(occupant.entityId) ~= "player" then
-			occupant:remove("teleportOut")
-		end
-	end
+	-- sb.logInfo("b")
+	-- local occupantData = status.statusProperty("sbqOccupantStorage")
+	-- if occupantData then
+	-- 	occupantData = root.loadVersionedJson(occupantData, "sbqOccupantStorage")
+	-- end
+	-- if occupantData and not (occupantData.playerPred or occupantData.crewPred) then
+	-- 	status.setStatusProperty("sbqOccupantStorage", nil)
+	-- 	status.clearPersistentEffects("sbqMissingPred")
+	-- end
+	-- for i, occupant in ipairs(sbq.Occupants.list) do
+	-- 	if world.entityType(occupant.entityId) ~= "player" then
+	-- 		occupant:remove("teleportOut")
+	-- 	end
+	-- end
 end
 
+-- non functional
 function die()
 end
 

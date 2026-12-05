@@ -1709,13 +1709,6 @@ function sbq.Occupants.finishOccupantSetup(occupant)
 	return true
 end
 
-function sbq.Occupants.saveCaptured()
-	local saveCaptured = jarray()
-	for _, capturedOccupant in ipairs(sbq.Occupants.captured) do
-		table.insert(saveCaptured, capturedOccupant:save())
-	end
-end
-
 function sbq._Occupant:remove(reason)
 	sbq.forceTimer("huntingActionAttemptCooldown", 10)
 	self:debugLogInfo("removed: "..tostring(reason))
@@ -2509,8 +2502,63 @@ function sbq._Occupant:capture()
 	return true
 end
 
+function sbq._Occupant:save()
+	if self.flags.releasing or self.flags.digesting or self.flags.newOccupant then return end
+	local entityMethods = world.entity(self.entityId)
+	local entityType = entityMethods:type()
+	if not ((entityType == "player") or (entityType == "npc")) then return end
+
+	local humanoidConfig = entityMethods:humanoidConfig()
+	local humanoidIdentity = entityMethods:humanoidIdentity()
+	local wasPlayer = entityType == "player"
+
+	return root.makeCurrentVersionedJson("sbqCapturedOccupant", {
+		temp = true, -- mark this capture as temporary.
+		npcArgs = {
+			npcSpecies = humanoidIdentity.species,
+			npcType = wasPlayer and "generictenant" or entityMethods:typeName(),
+			-- should add userdata methods for level or seed at some point
+			npcLevel = wasPlayer and 1 or 1,
+			npcSeed = wasPlayer and 1 or 1,
+			npcParam = {
+				wasPlayer = wasPlayer,
+				identity = humanoidIdentity,
+				scriptConfig = {
+					uniqueId = entityMethods:uniqueId() or sb.makeUuid()
+					initialStorage = {
+						sbqRandomizedSettings = true,
+						sbqSettings = entityMethods:statusProperty("sbqPublicSettings"), -- we can only get the public settings on short notice, and its the only ones we really need
+					}
+				}
+			}
+		},
+		humanoidConfig = {
+			bodyFullbright = humanoidConfig.bodyFullbright
+		},
+
+		time = self.time,
+		struggleTime = self.struggleTime,
+		struggleCount = self.struggleCount,
+
+		locationName = self.locationName,
+		location = self.location,
+		subLocation = self.subLocation,
+
+		size = self.size,
+		sizeMultiplier = self.sizeMultiplier,
+
+		flags = self.flags,
+		locationStore = self.locationStore,
+		locationSettings = self.locationSettings,
+
+		progressBar = self.progressBar,
+	})
+end
+
+
 function _CapturedOccupant:save()
 	return root.makeCurrentVersionedJson("sbqCapturedOccupant", {
+		temp = self.temp, -- make sure to keep this if it was a temporary capture.
 		npcArgs = self.npcArgs,
 		humanoidConfig = self.humanoidConfig,
 
@@ -2581,7 +2629,7 @@ function _CapturedOccupant:remove(reason)
 	return true
 end
 function _CapturedOccupant:release()
-	if not self.npcArgs.npcParam.wasPlayer then
+	if not (self.npcArgs.npcParam.wasPlayer or self.temp) then
 		if self.npcArgs.npcParam.scriptConfig.uniqueId then
 			sbq.addRPC(world.findUniqueEntity(self.npcArgs.npcParam.scriptConfig.uniqueId), function(found)
 				if self.attemptedRelease then

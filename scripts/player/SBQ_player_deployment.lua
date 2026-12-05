@@ -25,3 +25,6 @@ function update(dt)
 		localAnimator.addLightSource(light)
 	end
 end
+
+function teleportOut()
+end
