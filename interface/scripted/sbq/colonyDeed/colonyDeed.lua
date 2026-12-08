@@ -181,7 +181,7 @@ function sbq.refreshDeedPage()
 		end
 		canvasSize[1] = math.max(canvasSize[1], mg.measureString(name)[1])
 		if tenant.stolenBy then
-			canvasSize[1] = math.max(canvasSize[1], mg.measureString(tenant.stolenBy)[1])
+			canvasSize[1] = math.max(canvasSize[1], mg.measureString(tenant.stolenBy.name)[1])
 		end
 		if tenant.orderFurniture then
 			storage.occupier.orderFurniture = storage.occupier.orderFurniture or jarray()
@@ -199,7 +199,7 @@ function sbq.refreshDeedPage()
 				{ type = "iconButton", id = "tenant" .. i.. "Customize", image = "/interface/scripted/sbq/customize.png", toolTip = ":customize", visible = id and world.getNpcScriptParameter(id, "sbqIsCustomizable") or false }
 			},
 			{ type = "button", caption = ":settings", id = "tenant" .. i .. "Settings", size = {canvasSize[1],15}, expandMode = { 0, 0 }},
-			{ type = "label", id = "tenant" .. i .. "Stolen", text = sbq.getString(":stolenBy"):format(tenant.stolenBy), align = "center", inline = true, width = canvasSize[1] },
+			{ type = "label", id = "tenant" .. i .. "Stolen", text = sbq.getString(":stolenBy"):format((tenant.stolenBy or {}).name), align = "center", inline = true, width = canvasSize[1] },
 			{ type = "button", caption = ":restore", color = "00FF00",  id = "tenant" .. i .. "Restore", size = {canvasSize[1],15},  expandMode = { 0, 0 }},
 			{ type = "button", caption = ":remove", color = "FF0000", id = "tenant" .. i .. "Remove", size = {canvasSize[1],15}, expandMode = { 0, 0 } },
 		} }

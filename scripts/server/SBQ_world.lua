@@ -1,6 +1,11 @@
 function init()
 	sbqWorldRefreshOverrideSettings()
 	message.setHandler("sbqWorldRefreshOverrideSettings", sbqWorldRefreshOverrideSettings)
+
+	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
+		return world.sendEntityMessage(request.preyUUID, "sbqPreyWarpRequest", request)
+	end)
+
 end
 function update(dt)
 

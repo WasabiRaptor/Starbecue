@@ -5,6 +5,11 @@ function init()
 		invalidSettings = {}
 	}
 	root.setConfigurationPath("sbq", sb.jsonMerge(defaultConfig, root.getConfigurationPath("sbq") or {}))
+
+
+	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
+		return universe.sendWorldMessage(request.preyWorldId, "sbqPreyWarpRequest", request)
+	end)
 end
 function update(dt)
 

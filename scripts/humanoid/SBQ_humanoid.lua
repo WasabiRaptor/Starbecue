@@ -115,10 +115,6 @@ function sbq.humanoidInit()
 			item.parameters.npcArgs.npcParam.scriptConfig.initialStorage = preservedStorage()
 			item.parameters.npcArgs.npcParam.scriptConfig.initialStorage.sbqSettings = sbq.settings:export()
 			item.parameters.npcArgs.npcParam.scriptConfig.initialStorage.sbqRandomizedSettings = true
-			if storage.respawner then
-				item.parameters.npcArgs.npcParam.scriptConfig.originalWorldId = world.id()
-				item.parameters.npcArgs.npcParam.scriptConfig.originalWorldRespawner = storage.respawner
-			end
 		elseif entityType == "player" then
 			item.parameters.rarity = "legendary"
 			item.parameters.npcArgs.npcType = "generictenant"
@@ -132,18 +128,19 @@ function sbq.humanoidInit()
 			item.parameters.npcArgs.npcParam.scriptConfig.initialStorage.wr_speciesIdentities = storage.wr_speciesIdentities
 		end
 		local identity = sbq.humanoid.humanoidIdentity()
-		item.parameters.npcArgs.npcSpecies = sbq.species()
 		item.parameters.shortdescription = world.entityName(entity.id())
+		item.parameters.npcArgs.npcSpecies = sbq.species()
 		item.parameters.npcArgs.npcParam.identity = identity
 		item.parameters.npcArgs.npcParam.humanoidParameters = sbq.humanoid.getHumanoidParameters()
 		item.parameters.npcArgs.npcParam.scriptConfig.uniqueId = entity.uniqueId()
+		item.parameters.npcArgs.npcParam.statusControllerSettings.statusProperties.sbqPronouns = status.statusProperty("sbqPronouns")
+		
 		item.parameters.tooltipFields.collarNameLabel = sbq.createdDateString()
 		item.parameters.createdDate = sbq.createdDate()
 		item.parameters.tooltipFields.objectImage = world.entityPortrait(entity.id(), "full")
 		item.parameters.inventoryIcon = world.entityPortrait(entity.id(), "bust")
 		item.parameters.preySize = sbq.size()
 		item.parameters.bodyFullbright = sbq.humanoid.humanoidConfig().bodyFullbright
-		item.parameters.npcArgs.npcParam.statusControllerSettings.statusProperties.sbqPronouns = status.statusProperty("sbqPronouns")
 		return item
 	end)
 

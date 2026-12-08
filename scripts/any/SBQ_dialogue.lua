@@ -105,7 +105,7 @@ function dialogueProcessor.processDialogueResults(i)
 end
 
 function dialogueProcessor.getPronouns(entityId)
-	if not entityId then return {} end
+	if (not entityId) or (not world.entityExists(entityId)) then return {} end
 	local pronouns = sbq.getPublicProperty(entityId, "sbqPronouns") or {}
 	for _, fallback in ipairs(pronouns.fallback or {world.entityGender(entityId) or "object", "neutral"}) do
 		pronouns = sb.jsonMerge(sbq.pronouns[fallback], pronouns)

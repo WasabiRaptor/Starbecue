@@ -118,6 +118,50 @@ function init()
 	if occupantData then
 		occupantData = root.loadVersionedJson(occupantData, "sbqOccupantStorage")
 	end
+
+	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
+		tenant.backup()
+		if storage.respawner and entity.uniqueId() then
+			local entityId = world.loadUniqueEntity(storage.respawner)
+			if entityId and world.entityExists(entityId) then
+				world.callScriptedEntity(entityId, "tenantStolen", entity.uniqueId(), request.predUUID, request.predName)
+			end
+		end
+
+		tenant.despawn(false)
+
+		local npcArgs = {
+			npcType = npc.npcType(),
+			npcLevel = npc.level(),
+			npcSeed = npc.seed(),
+			npcSpecies = sbq.species(),
+			npcParam = {
+				identity = npc.humanoidIdentity(),
+				humanoidParameters = npc.getHumanoidParameters(),
+				scriptConfig = {
+					uniqueId = entity.uniqueId(),
+					initialStorage = preservedStorage(),
+				},
+				statusControllerSettings = {
+					statusProperties = {
+						sbqPronouns = status.statusProperty("sbqPronouns"),
+					},
+				},
+			},
+		}
+		return {
+			npcArgs = npcArgs
+		}
+	end)
+
+	if storage.sbq_originalRespawner and storage.sbq_originalWorldId and (storage.sbq_originalWorldId == world.id()) then
+		sbq.timer("tenantRestored", 1, function() 
+			local entityId = world.loadUniqueEntity(storage.sbq_originalRespawner)
+			if entityId and world.entityExists(entityId) then
+				world.callScriptedEntity(entityId, "tenantRestored", entity.uniqueId())
+			end
+		end)
+	end
 end
 
 function update(dt)
@@ -144,6 +188,8 @@ function preservedStorage()
 	ps.sbqRandomizedSettings = storage.sbqRandomizedSettings
 	ps.wr_speciesIdentities = storage.wr_speciesIdentities
 	ps.wr_originalIdentity = storage.wr_originalIdentity
+	ps.sbq_originalRespawner = storage.respawner or storage.sbq_originalRespawner
+	ps.sbq_originalWorldId = ((storage.respawner ~= nil) and world.id()) or storage.sbq_originalWorldId
 	return ps
 end
 

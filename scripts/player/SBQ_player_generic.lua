@@ -42,6 +42,27 @@ function init()
 		table.insert(sbq.Occupants.captured, newOccupant)
 		if newOccupant.temp then
 			-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
+			if newOccupant.npcArgs.npcParam.wasPlayer then
+
+			elseif (newOccupant.serverUUID == universe.serverUuid()) then
+				sbq.addRPC(
+					universe.sendServerUniverseMessage("sbqPreyWarpRequest", {
+						preyWorldId = newOccupant.worldId,
+						preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
+
+						predUUID = entity.uniqueId(),
+						predWorldId = player.worldId(),
+						predName = player.name()
+					}),
+					function (response)
+						if response and response.npcArgs then
+							newOccupant.npcArgs = response.npcArgs
+							newOccupant.temp = false
+							newOccupant:release()
+						end
+					end
+				)
+			end
 		end
 	end
 
@@ -339,7 +360,10 @@ function uninit()
 	player.setProperty("sbqUpgradesStorage", storage.sbqUpgrades)
 	storage.sbqCapturedOccupants = jarray()
 	for _, tempCaptured in ipairs(sbq.Occupants.list) do
-		table.insert(storage.sbqCapturedOccupants, tempCaptured:save())
+		local saved = tempCaptured:save()
+		if saved then
+			table.insert(storage.sbqCapturedOccupants, saved)
+		end
 	end
 	for _, capturedOccupant in ipairs(sbq.Occupants.captured) do
 		table.insert(storage.sbqCapturedOccupants, capturedOccupant:save())

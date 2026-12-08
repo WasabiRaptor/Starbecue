@@ -1673,10 +1673,11 @@ function sbq.Occupants.insertOccupant(newOccupant)
 			Walk = { last = false, time = 0 }, -- shift
 			-- Interact = { last = false, time = 0 }
 		}
-	}, newOccupant, {
-		seat = seat,
-		subLocation = subLocation,
-	})
+	}, newOccupant)
+
+	occupant.seat = seat
+	occupant.subLocation = subLocation
+
 	local success, reason = sbq.Occupants.finishOccupantSetup(occupant)
 	if success and newOccupant.flags.infused then
 		sbq.settings:setParameterSettings()
@@ -1685,7 +1686,13 @@ function sbq.Occupants.insertOccupant(newOccupant)
 end
 
 function sbq.Occupants.finishOccupantSetup(occupant)
-	setmetatable(occupant, sbq._Occupant)
+	local ext = {
+		entity = world.entity(occupant.entityId)
+	}
+	ext.__index = ext
+	setmetatable(ext, sbq._Occupant)
+	setmetatable(occupant, ext)
+
 	-- add occupant to tables for easily referencing it
 	table.insert(sbq.Occupants.list, occupant)
 	sbq.Occupants.seat[occupant.seat] = occupant
@@ -2462,6 +2469,7 @@ function sbq._Occupant:capture()
 			local humanoidConfig = world.entity(self.entityId):humanoidConfig()
 			local newCapturedOccupant = {
 				captureId = sb.makeUuid(),
+				serverUUID = universe.serverUuid(),
 
 				settings = sbq._Settings.new(
 					{},
@@ -2492,6 +2500,11 @@ function sbq._Occupant:capture()
 
 				progressBar = self.progressBar,
 			}
+			if world.id then
+				newCapturedOccupant.worldId = world.id()
+			elseif player then
+				newCapturedOccupant.worldId = player.worldId()
+			end
 			setmetatable(newCapturedOccupant, _CapturedOccupant)
 			table.insert(sbq.Occupants.captured, newCapturedOccupant)
 			table.insert(self:getLocation().occupancy.captured, newCapturedOccupant)
@@ -2504,19 +2517,19 @@ end
 
 function sbq._Occupant:save()
 	if self.flags.releasing or self.flags.digesting or self.flags.newOccupant then return end
-	local entityMethods = world.entity(self.entityId)
-	local entityType = entityMethods:type()
+	local entityType = self.entity:type()
 	if not ((entityType == "player") or (entityType == "npc")) then return end
 
-	local humanoidConfig = entityMethods:humanoidConfig()
-	local humanoidIdentity = entityMethods:humanoidIdentity()
+	local humanoidConfig = self.entity:humanoidConfig()
+	local humanoidIdentity = self.entity:humanoidIdentity()
 	local wasPlayer = entityType == "player"
 
-	return root.makeCurrentVersionedJson("sbqCapturedOccupant", {
+	local newCapturedOccupant = {
 		temp = true, -- mark this capture as temporary.
+		serverUUID = universe.serverUuid(),
 		npcArgs = {
 			npcSpecies = humanoidIdentity.species,
-			npcType = wasPlayer and "generictenant" or entityMethods:typeName(),
+			npcType = wasPlayer and "generictenant" or self.entity:typeName(),
 			-- should add userdata methods for level or seed at some point
 			npcLevel = wasPlayer and 1 or 1,
 			npcSeed = wasPlayer and 1 or 1,
@@ -2524,10 +2537,10 @@ function sbq._Occupant:save()
 				wasPlayer = wasPlayer,
 				identity = humanoidIdentity,
 				scriptConfig = {
-					uniqueId = entityMethods:uniqueId() or sb.makeUuid()
+					uniqueId = self.entity:uniqueId(),
 					initialStorage = {
 						sbqRandomizedSettings = true,
-						sbqSettings = entityMethods:statusProperty("sbqPublicSettings"), -- we can only get the public settings on short notice, and its the only ones we really need
+						sbqSettings = self.entity:statusProperty("sbqPublicSettings"), -- we can only get the public settings on short notice, and its the only ones we really need
 					}
 				}
 			}
@@ -2552,13 +2565,23 @@ function sbq._Occupant:save()
 		locationSettings = self.locationSettings,
 
 		progressBar = self.progressBar,
-	})
+	}
+	if world.id then
+		newCapturedOccupant.worldId = world.id()
+	elseif player then
+		newCapturedOccupant.worldId = player.worldId()
+	end
+			
+	return root.makeCurrentVersionedJson("sbqCapturedOccupant", newCapturedOccupant)
 end
 
 
 function _CapturedOccupant:save()
 	return root.makeCurrentVersionedJson("sbqCapturedOccupant", {
 		temp = self.temp, -- make sure to keep this if it was a temporary capture.
+		worldId = self.worldId,
+		serverUUID = self.serverUUID,
+
 		npcArgs = self.npcArgs,
 		humanoidConfig = self.humanoidConfig,
 
@@ -2583,7 +2606,7 @@ end
 function _CapturedOccupant.new(capturedData)
 	newCapturedOccupant = root.loadVersionedJson(capturedData, "sbqCapturedOccupant")
 	newCapturedOccupant.captureId = sb.makeUuid()
-		newCapturedOccupant.settings = sbq._Settings.new(
+	newCapturedOccupant.settings = sbq._Settings.new(
 		{},
 		newCapturedOccupant.npcArgs.npcParam.scriptConfig.initialStorage.sbqSettings,
 		newCapturedOccupant.npcArgs.npcParam.wasPlayer and "player" or "npc",

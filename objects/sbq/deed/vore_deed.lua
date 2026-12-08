@@ -238,9 +238,12 @@ function checkExistingUnqueId(tenant)
 	end
 end
 
-function tenantStolen(uniqueId, id, name)
+function tenantStolen(uniqueId, predUUID, name)
 	withTenant(uniqueId, function(tenant)
-		tenant.stolenBy = name
+		tenant.stolenBy = {
+			uniqueId = predUUID,
+			name = name
+		}
 	end)
 end
 function tenantRestored(uniqueId)
