@@ -1,3 +1,4 @@
+local entityUserData
 function init()
 	for i, v in ipairs(sbq.upgrades.storedUpgrades.candyBonus or {}) do
 		if v > 0 then
@@ -31,25 +32,25 @@ function init()
 		_ENV.miscOtherPlayerLayout:addChild({ type = "sbqSetting", setting = "customFont", makeLabel = true })
 	end
 	local source = sbq.entityId()
-	_ENV.healthBar.parent:setVisible(world.entity(source):isResource("health") or false)
-	_ENV.hungerBar.parent:setVisible(world.entity(source):isResource("food") or false)
-	_ENV.lustBar.parent:setVisible(world.entity(source):isResource("sbqLust") or false)
-	_ENV.restBar.parent:setVisible(world.entity(source):isResource("sbqRest") or false)
+	entityUserData = world.entity(source)
+	_ENV.healthBar.parent:setVisible(entityUserData:isResource("health") or false)
+	_ENV.hungerBar.parent:setVisible(entityUserData:isResource("food") or false)
+	_ENV.lustBar.parent:setVisible(entityUserData:isResource("sbqLust") or false)
+	_ENV.restBar.parent:setVisible(entityUserData:isResource("sbqRest") or false)
 end
 
 function update()
-	local source = sbq.entityId()
-	if world.entity(source):isResource("health") then
-		_ENV.healthBar:setValue(world.entity(source):resourcePercentage("health"))
+	if entityUserData:isResource("health") then
+		_ENV.healthBar:setValue(entityUserData:resourcePercentage("health"))
 	end
-	if world.entity(source):isResource("food") then
-		_ENV.hungerBar:setValue(world.entity(source):resourcePercentage("food"))
+	if entityUserData:isResource("food") then
+		_ENV.hungerBar:setValue(entityUserData:resourcePercentage("food"))
 	end
-	if world.entity(source):isResource("sbqLust") then
-		_ENV.lustBar:setValue(world.entity(source):resourcePercentage("sbqLust"))
+	if entityUserData:isResource("sbqLust") then
+		_ENV.lustBar:setValue(entityUserData:resourcePercentage("sbqLust"))
 	end
-	if world.entity(source):isResource("sbqRest") then
-		_ENV.restBar:setValue(world.entity(source):resourcePercentage("sbqRest"))
+	if entityUserData:isResource("sbqRest") then
+		_ENV.restBar:setValue(entityUserData:resourcePercentage("sbqRest"))
 	end
 end
 
@@ -204,7 +205,6 @@ _ENV.cosmetic11.acceptsItem = misc.acceptAnyCosmetic
 _ENV.cosmetic12.acceptsItem = misc.acceptAnyCosmetic
 
 function _ENV.customizeNPC:onClick()
-	local entityUserData = world.entity(pane.sourceEntity())
 	local entityType = entityUserData:type()
 	if (entityType == "npc") then
 		player.interact("ScriptPane",{

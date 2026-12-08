@@ -108,6 +108,7 @@ function sbq.refreshOccupants()
 	local blankSlotCount = math.ceil((pane.getSize()[2] - 32 - (16 - 7)) / occupantTemplate.size[2]) - seatCount
 	local usedSlots = 0
 	for _, occupant in ipairs(sbq.Occupants.list) do
+		occupant.entity = world.entity(occupant.entityId)
 		addOccupantPortraitSlot(occupant)
 		usedSlots = usedSlots + 1
 	end
@@ -233,7 +234,7 @@ sbq.bottomBar = {
 function sbq.updateBars(dt)
 	for _, occupant in ipairs(sbq.Occupants.list) do
 		if world.entityExists(occupant.entityId) then
-			sbq.progressBar(_ENV[occupant.entityId .. "HealthBar"], HPPal, world.entity(occupant.entityId):resourcePercentage("health"))
+			sbq.progressBar(_ENV[occupant.entityId .. "HealthBar"], HPPal, occupant.entity:resourcePercentage("health"))
 			local percentage = 0
 			if occupant.progressBar then
 				percentage = math.min(1, occupant.progressBarTime / occupant.progressBar.time)

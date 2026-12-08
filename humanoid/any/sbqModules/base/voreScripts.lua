@@ -813,7 +813,7 @@ function default:eggifyAvailable(name, action, target, ...)
 end
 function default:eggify(name, action, target, ...)
 	local occupant = sbq.Occupants.entityId[tostring(target)]
-	if not occupant or not world.entityExists(target) then return false, "missingOccupant" end
+	if not occupant or not occupant.entity:exists() then return false, "missingOccupant" end
 	if occupant.flags.egged or (sbq.settings:checkInvalid("eggify", true, "locations", occupant.location) ~= (true)) then return false, "invalidAction" end
 	local location = occupant:getLocation()
 	if not location.secondaryEffects.eggify then return false, "invalidAction" end
@@ -822,7 +822,7 @@ function default:eggify(name, action, target, ...)
 		occupant.locationSettings.eggify = true
 		occupant:refreshLocation()
 		return true
-	elseif (not world.entity(target):statPositive("sbqEggify")) or
+	elseif (not occupant.entity:statPositive("sbqEggify")) or
 		((occupant:getPublicProperty("sbqEggifyProgress") or 0) < 1) then
 		return true
 	end

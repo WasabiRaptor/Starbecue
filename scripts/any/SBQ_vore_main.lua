@@ -553,8 +553,11 @@ function sbq._State:tryAction(name, target, ...)
 	if not action then return self:actionFailed(name, action, target, "missingAction", ...) end
 	if sbq.SpeciesScript.lockActions then return self:actionFailed(name, action, target, "actionsLocked", ...) end
 	if action.onCooldown then return self:actionFailed(name, action, target, "onCooldown", ...) end
-	if target and world.entityExists(target) and not world.entity(target):statPositive("sbqStatusPrimaryScript") then return self:actionFailed(name, action, target, "targetMissingStatusPrimaryScript", ...) end
-	if target and world.entityExists(target) and not world.entity(target):statPositive("sbqActorScript") then return self:actionFailed(name, action, target, "targetMissingActorScript", ...) end
+	if target and world.entityExists(target) then
+		local entityMethods = world.entity(target)
+		if not entityMethods:statPositive("sbqStatusPrimaryScript") then return self:actionFailed(name, action, target, "targetMissingStatusPrimaryScript", ...) end
+		if not entityMethods:statPositive("sbqActorScript") then return self:actionFailed(name, action, target, "targetMissingActorScript", ...) end
+	end
 	if action.settings and not sbq.settings:matches(action.settings, true) then return self:actionFailed(name, action, target, "settingsMismatch", ...) end
 	if action.targetSettings then
 		if not target or not world.entityExists(target) then return self:actionFailed(name, action, target, "targetMissing", ...) end
@@ -2305,8 +2308,8 @@ end
 
 function sbq._Occupant:consumeResource(resource, amount, ignoreBlock)
 	-- if an entity doesn't have the resource, they get to have it for free
-	if not world.entity(self.entityId):isResource(resource) then return true end
-	if (world.entity(self.entityId):resource(resource) >= amount) and ignoreBlock or not world.entity(self.entityId):resourceLocked(resource) then
+	if not self.entity:isResource(resource) then return true end
+	if (self.entity:resource(resource) >= amount) and ignoreBlock or not self.entity:resourceLocked(resource) then
 		world.sendEntityMessage(self.entityId, "sbqOverConsumeResource", resource, amount, ignoreBlock)
 		return true
 	end
@@ -2314,8 +2317,8 @@ function sbq._Occupant:consumeResource(resource, amount, ignoreBlock)
 end
 function sbq._Occupant:consumeResource(resource, amount, ignoreBlock)
 	-- if an entity doesn't have the resource, they get to have it for free
-	if not world.entity(self.entityId):isResource(resource) then return true end
-	if (world.entity(self.entityId):resource(resource) >= amount) and ignoreBlock or not world.entity(self.entityId):resourceLocked(resource) then
+	if not self.entity:isResource(resource) then return true end
+	if (self.entity:resource(resource) >= amount) and ignoreBlock or not self.entity:resourceLocked(resource) then
 		world.sendEntityMessage(self.entityId, "sbqOverConsumeResource", resource, amount, ignoreBlock)
 		return true
 	end
@@ -2323,8 +2326,8 @@ function sbq._Occupant:consumeResource(resource, amount, ignoreBlock)
 end
 function sbq._Occupant:overConsumeResource(resource, amount, ignoreBlock)
 	-- if an entity doesn't have the resource, they get to have it for free
-	if not world.entity(self.entityId):isResource(resource) then return true end
-	if (world.entity(self.entityId):resource(resource) > 0) and ignoreBlock or not world.entity(self.entityId):resourceLocked(resource) then
+	if not self.entity:isResource(resource) then return true end
+	if (self.entity:resource(resource) > 0) and ignoreBlock or not self.entity:resourceLocked(resource) then
 		world.sendEntityMessage(self.entityId, "sbqOverConsumeResource", resource, amount, ignoreBlock)
 		return true
 	end
@@ -2333,39 +2336,39 @@ end
 
 function sbq._Occupant:resourceLocked(resource)
 	-- if they don't have the resource, it can't be locked
-	if not world.entity(self.entityId):isResource(resource) then return false end
-	return world.entity(self.entityId):resourceLocked(resource)
+	if not self.entity:isResource(resource) then return false end
+	return self.entity:resourceLocked(resource)
 end
 
 function sbq._Occupant:resourcePercentage(resource)
 	-- if they don't have the resource, treat it as empty
-	if not world.entity(self.entityId):isResource(resource) then return 0 end
-	return world.entity(self.entityId):resourcePercentage(resource)
+	if not self.entity:isResource(resource) then return 0 end
+	return self.entity:resourcePercentage(resource)
 end
 
 function sbq._Occupant:modifyResourcePercentage(resource, amount)
 	-- if they don't have the resource, treat it as empty
-	if not world.entity(self.entityId):isResource(resource) then return 0 end
+	if not self.entity:isResource(resource) then return 0 end
 	return world.sendEntityMessage(self.entityId, "sbqModifyResourcePercentage", resource, amount)
 end
 
 function sbq._Occupant:resource(resource)
 	-- if they don't have the resource, treat it as empty
-	if not world.entity(self.entityId):isResource(resource) then return 0 end
-	return world.entity(self.entityId):resource(resource)
+	if not self.entity:isResource(resource) then return 0 end
+	return self.entity:resource(resource)
 end
 
 function sbq._Occupant:giveResource(resource, amount)
 	-- if they don't have the resource, do nothing
-	if not world.entity(self.entityId):isResource(resource) then return end
+	if not self.entity:isResource(resource) then return end
 	return world.sendEntityMessage(self.entityId, "sbqGiveResource", resource, amount)
 end
 
 function sbq._Occupant:stat(stat)
-	return world.entity(self.entityId):stat(stat) or 0
+	return self.entity:stat(stat) or 0
 end
 function sbq._Occupant:statPositive(stat)
-	return world.entity(self.entityId):statPositive(stat) or false
+	return self.entity:statPositive(stat) or false
 end
 
 function sbq._Occupant:sendEntityMessage(...)
@@ -2380,7 +2383,7 @@ function sbq._Occupant:animNextProperty(property)
 	return animator.partNextProperty(self.seat, property)
 end
 function sbq._Occupant:getPublicProperty(property)
-	return world.entity(self.entityId):statusProperty(property)
+	return self.entity:statusProperty(property)
 end
 function sbq._Occupant:position()
 	return sbq.globalPartPoint(self.seat, "loungeOffset")
@@ -2466,7 +2469,7 @@ function sbq._Occupant:capture()
 	if self.flags.releasing or self.flags.digesting or self.flags.newOccupant then return false, "invalidState" end
 	sbq.addRPC(self:sendEntityMessage("sbqGetCard"), function(card)
 		if card then
-			local humanoidConfig = world.entity(self.entityId):humanoidConfig()
+			local humanoidConfig = self.entity:humanoidConfig()
 			local newCapturedOccupant = {
 				captureId = sb.makeUuid(),
 				serverUUID = universe.serverUuid(),
@@ -2762,9 +2765,9 @@ function _CapturedOccupant:infuseParameters(slot)
 	}, infuseSettings
 end
 function sbq._Occupant:infuseParameters(slot)
-	local identity = world.entity(self.entityId):humanoidIdentity()
+	local identity = self.entity:humanoidIdentity()
 	if not identity then return end
-	local humanoidConfig = world.entity(self.entityId):humanoidConfig()
+	local humanoidConfig = self.entity:humanoidConfig()
 	local infuseSettings = {overrideSettings={any={}}}
 	local publicSettings = self:getPublicProperty("sbqPublicSettings")
 	for k, v in pairs(sbq.config.infuseOverrideSettings[slot] or {}) do

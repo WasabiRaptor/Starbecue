@@ -62,6 +62,7 @@ function replace(from, to)
 	return directive
 end
 
+local entityUserData
 function init()
 	sbq.strings = root.assetJson("/sbqStrings.config")
 	processLocationData(config.getParameter("locationData"), config.getParameter("occupantData"))
@@ -75,7 +76,7 @@ function init()
 		processLocationData(locationData, newOccupantData)
 		return true
 	end)
-
+	entityUserData = world.entity(pane.sourceEntity())
 	update(0)
 end
 
@@ -112,12 +113,12 @@ function update( dt )
 	indicator:clear()
 
 	-- buttons
-	local lockDown = world.entity(pane.sourceEntity()):statPositive("sbqLockDown") and "black"
+	local lockDown = entityUserData:statPositive("sbqLockDown") and "black"
 	indicateButton("interact", world.isEntityInteractive(pane.sourceEntity()) and "default" )
 	indicateButton("up", (buttons.up and lockDown) or buttons.up )
 	indicateButton("down", (buttons.down and lockDown) or buttons.down )
 
-	local facingRight = world.entity(pane.sourceEntity()):facingDirection() == 1
+	local facingRight = entityUserData:facingDirection() == 1
 	local left = (buttons.left or (facingRight and buttons.back) or buttons.front)
 	indicateButton("left", (left and lockDown) or left)
 	local right = (buttons.right or (facingRight and buttons.front) or buttons.back)
@@ -217,10 +218,10 @@ function update( dt )
 	if occupantData.indicatorIcon then
 		indicator:drawImageDrawable(occupantData.indicatorIcon, {45.5,16}, 1)
 	end
-	if world.entity(pane.sourceEntity()):statPositive("sbqLockDown") then
+	if entityUserData:statPositive("sbqLockDown") then
 		indicator:drawImageDrawable("/interface/scripted/sbq/lockedDisabled.png", { 45.5, 16 }, 1)
 
-		local s = world.entity(pane.sourceEntity()):resourcePercentage("energy") * predEnergyBar.w
+		local s = entityUserData:resourcePercentage("energy") * predEnergyBar.w
 		if s < predEnergyBar.w then
 			indicator:drawImageRect(
 				predEnergyBar.empty,
