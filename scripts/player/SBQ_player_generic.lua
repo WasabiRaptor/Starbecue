@@ -44,16 +44,19 @@ function init()
 			-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
 			if newOccupant.npcArgs.npcParam.wasPlayer then
 
-			elseif (newOccupant.serverUUID == universe.serverUuid()) then
-				sbq.addRPC(
-					universe.sendServerUniverseMessage("sbqPreyWarpRequest", {
-						preyWorldId = newOccupant.worldId,
-						preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
+			elseif (newOccupant.serverUUID == universe.serverUuid()) or (newOccupant.worldId == player.ownShipWorldId()) then
+				local request = {
+					preyWorldId = newOccupant.worldId,
+					preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
+					preyWasPlayer = newOccupant.npcArgs.npcParam.scriptConfig.wasPlayer,
 
-						predUUID = entity.uniqueId(),
-						predWorldId = player.worldId(),
-						predName = player.name()
-					}),
+					predUUID = entity.uniqueId(),
+					predWorldId = player.worldId(),
+					predName = player.name(),
+				}
+				sbq.logInfo(request)
+				sbq.addRPC(
+					universe.sendServerUniverseMessage("sbqPreyWarpRequest", request),
 					function (response)
 						if response and response.npcArgs then
 							newOccupant.npcArgs = response.npcArgs

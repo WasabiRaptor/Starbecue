@@ -5,6 +5,10 @@ function init()
 	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
 		return world.sendEntityMessage(request.preyUUID, "sbqPreyWarpRequest", request)
 	end)
+	-- all because we can't get a fucking RPC for spawning entities on client in retail
+	message.setHandler("sbqSpawnNPC", function(_,_, ...)
+		return world.spawnNpc(...)
+	end)
 
 end
 function update(dt)

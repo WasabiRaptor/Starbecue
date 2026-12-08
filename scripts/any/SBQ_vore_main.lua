@@ -2687,11 +2687,9 @@ function _CapturedOccupant:release()
 				end
 			end, function()
 				self:respawn()
-				return self:remove("released")
 			end)
 		else
 			self:respawn()
-			return self:remove("released")
 		end
 		return true
 	else
@@ -2708,35 +2706,38 @@ function _CapturedOccupant:respawn()
 			crewPred = following and (world.entityType(eid) == "player")
 		end
 	end
-	-- assume we're a client player and that we won't get the ID immediately, so supply all data needed in the initialization arguments
-	self.npcArgs.npcParam.statusControllerSettings = sb.jsonMerge(self.npcArgs.npcParam.statusControllerSettings or {}, {
-		statusProperties = {
-			sbqOccupantStorage = root.makeCurrentVersionedJson("sbqOccupantStorage",{
-				playerPred = entity.entityType() == "player",
-				predUUID = entity.uniqueId(),
-				crewPred = crewPred,
-				parentUUID = parent,
+	local function insertNewOccupant(entityId)
+		if not entityId then return end
+		local success, reason = sbq.Occupants.insertOccupant({
+			entityId = entityId,
 
-				time = self.time,
-				struggleTime = self.struggleTime,
-				struggleCount = self.struggleCount,
+			time = self.time,
+			struggleTime = self.struggleTime,
+			struggleCount = self.struggleCount,
 
-				locationName = self.locationName,
-				location = self.location,
-				subLocation = self.subLocation,
+			locationName = self.locationName,
+			location = self.location,
+			subLocation = self.subLocation,
 
-				size = self.size,
-				sizeMultiplier = self.sizeMultiplier,
+			size = self.size,
+			sizeMultiplier = self.sizeMultiplier,
 
-				flags = self.flags,
-				locationStore = self.locationStore,
-				locationSettings = self.locationSettings,
+			flags = self.flags,
+			locationStore = self.locationStore,
+			locationSettings = self.locationSettings,
 
-				wasCaptured = true,
-			})
-		}
-	})
-	world.spawnNpc(entity.position(), self.npcArgs.npcSpecies, self.npcArgs.npcType, self.npcArgs.npcLevel, self.npcArgs.npcSeed, self.npcArgs.npcParam)
+			progressBar = self.progressBar,
+
+		})
+		self:remove("respawned")
+	end
+	if world.isServer() then
+		insertNewOccupant(world.spawnNpc(entity.position(), self.npcArgs.npcSpecies, self.npcArgs.npcType, self.npcArgs.npcLevel, self.npcArgs.npcSeed, self.npcArgs.npcParam))
+	else
+		sbq.addRPC(universe.sendServerUniverseMessage("sbqSpawnNPC", player.worldId(), entity.position(), self.npcArgs.npcSpecies, self.npcArgs.npcType, self.npcArgs.npcLevel, self.npcArgs.npcSeed, self.npcArgs.npcParam), insertNewOccupant, function() 
+			sbq.logError("Failed to respawn occupant.")
+		end)
+	end
 end
 
 

@@ -10,6 +10,9 @@ function init()
 	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
 		return universe.sendWorldMessage(request.preyWorldId, "sbqPreyWarpRequest", request)
 	end)
+	message.setHandler("sbqSpawnNPC", function(_,_, world, ...)
+		return universe.sendWorldMessage(world, "sbqSpawnNPC", ...)
+	end)
 end
 function update(dt)
 
