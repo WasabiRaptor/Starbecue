@@ -42,30 +42,44 @@ function init()
 		table.insert(sbq.Occupants.captured, newOccupant)
 		if newOccupant.temp then
 			-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
-			if newOccupant.npcArgs.npcParam.wasPlayer then
+			if (newOccupant.serverUUID == universe.serverUuid()) or (newOccupant.worldId == player.ownShipWorldId()) then
+				local function sendRequest()
+					local request = {
+						preyWorldId = newOccupant.worldId,
+						preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
+						preyWasPlayer = newOccupant.npcArgs.npcParam.scriptConfig.wasPlayer,
 
-			elseif (newOccupant.serverUUID == universe.serverUuid()) or (newOccupant.worldId == player.ownShipWorldId()) then
-				local request = {
-					preyWorldId = newOccupant.worldId,
-					preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
-					preyWasPlayer = newOccupant.npcArgs.npcParam.scriptConfig.wasPlayer,
+						predUUID = entity.uniqueId(),
+						predWorldId = player.worldId(),
+						predName = player.name(),
+					}
+					sbq.addRPC(
+						universe.sendServerUniverseMessage("sbqPreyWarpRequest", request),
+						function (response)
+							if response then
+								if response.npcArgs then
+									newOccupant.npcArgs = response.npcArgs
+									newOccupant.temp = false
+									newOccupant.trySpawn = true
+									newOccupant:release()
+								elseif response.playerId then
 
-					predUUID = entity.uniqueId(),
-					predWorldId = player.worldId(),
-					predName = player.name(),
-				}
-				sbq.logInfo(request)
-				sbq.addRPC(
-					universe.sendServerUniverseMessage("sbqPreyWarpRequest", request),
-					function (response)
-						if response and response.npcArgs then
-							newOccupant.npcArgs = response.npcArgs
-							newOccupant.temp = false
-							newOccupant:release()
+								end
+							end
 						end
-					end
-				)
+					)
+				end
+				if (player.worldId() == newOccupant.worldId) then
+					sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
+						newOccupant:insert(found)
+						newOccupant:remove("entityFound")
+					end, sendRequest)
+				else
+					sendRequest()
+				end
 			end
+		elseif newOccupant.trySpawn then
+			newOccupant:release()
 		end
 	end
 

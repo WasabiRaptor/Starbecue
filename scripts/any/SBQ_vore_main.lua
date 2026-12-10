@@ -1801,6 +1801,15 @@ function sbq.Occupants.update(dt)
 	if sbq.Occupants.queueHudRefresh then
 		world.sendEntityMessage(entity.id(), "sbqRefreshHudOccupants", sbq.Occupants.list, sbq.Occupants.captured, sbq.settingsPageData())
 		sbq.Occupants.queueHudRefresh = false
+		local publicOccupants = {}
+		for _, occupant in ipairs(sbq.Occupants.list) do
+			table.insert(publicOccupants, {
+				uniqueId = occupant.entity:uniqueId(),
+				location = occupant.location,
+				subLocation = occupant.subLocation
+			})
+		end
+		status.setStatusProperty("sbqOccupants", publicOccupants)
 	end
 	if sbq.Occupants.refreshOccupantModifiers then
 		sbq.Occupants.refreshOccupantModifiers = false
@@ -1808,7 +1817,7 @@ function sbq.Occupants.update(dt)
 		for _, occupant in ipairs(sbq.Occupants.list) do
 			util.appendLists(modifiers, occupant.predModifiers or {})
 		end
-		status.setPersistentEffects("occupantModifiers", modifiers)
+		status.setPersistentEffects("sbqOccupantModifiers", modifiers)
 	end
 end
 
@@ -2582,6 +2591,7 @@ end
 function _CapturedOccupant:save()
 	return root.makeCurrentVersionedJson("sbqCapturedOccupant", {
 		temp = self.temp, -- make sure to keep this if it was a temporary capture.
+		trySpawn = self.trySpawn,
 		worldId = self.worldId,
 		serverUUID = self.serverUUID,
 
@@ -2708,27 +2718,7 @@ function _CapturedOccupant:respawn()
 	end
 	local function insertNewOccupant(entityId)
 		if not entityId then return end
-		local success, reason = sbq.Occupants.insertOccupant({
-			entityId = entityId,
-
-			time = self.time,
-			struggleTime = self.struggleTime,
-			struggleCount = self.struggleCount,
-
-			locationName = self.locationName,
-			location = self.location,
-			subLocation = self.subLocation,
-
-			size = self.size,
-			sizeMultiplier = self.sizeMultiplier,
-
-			flags = self.flags,
-			locationStore = self.locationStore,
-			locationSettings = self.locationSettings,
-
-			progressBar = self.progressBar,
-
-		})
+		self:insert(entityId)
 		self:remove("respawned")
 	end
 	if world.isServer() then
@@ -2738,6 +2728,28 @@ function _CapturedOccupant:respawn()
 			sbq.logError("Failed to respawn occupant.")
 		end)
 	end
+end
+function _CapturedOccupant:insert(entityId)
+		local success, reason = sbq.Occupants.insertOccupant({
+		entityId = entityId,
+
+		time = self.time,
+		struggleTime = self.struggleTime,
+		struggleCount = self.struggleCount,
+
+		locationName = self.locationName,
+		location = self.location,
+		subLocation = self.subLocation,
+
+		size = self.size,
+		sizeMultiplier = self.sizeMultiplier,
+
+		flags = self.flags,
+		locationStore = self.locationStore,
+		locationSettings = self.locationSettings,
+
+		progressBar = self.progressBar,
+	})
 end
 
 

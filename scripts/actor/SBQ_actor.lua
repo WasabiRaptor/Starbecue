@@ -123,6 +123,10 @@ function init()
 		-- end
 	end)
 
+	message.setHandler("sbqGetEntityId", function(_,_)
+		return entity.id()
+	end)
+
 	status.setPersistentEffects("sbqActorScript", {
 		{ stat = "sbqActorScript", amount = 1 } -- set this stat to mark that status primary has initialized
 	})

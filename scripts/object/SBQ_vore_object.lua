@@ -64,6 +64,10 @@ function init()
 	sbq.settings:setStatSettings()
 
 	sbq.init(config.getParameter("sbqConfig"))
+
+	message.setHandler("sbqGetEntityId", function(_,_)
+		return entity.id()
+	end)
 end
 
 function update(dt)
