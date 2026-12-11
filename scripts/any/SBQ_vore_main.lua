@@ -199,7 +199,7 @@ function sbq.reloadVoreConfig(sbqConfig)
 	for _, occupant in ipairs(sbq.Occupants.list) do
 		occupant:setLoungeEnabled(true)
 		occupant:setLoungeDismountable(false)
-		world.sendEntityMessage(occupant.entityId, "sbqForceSit", { index = occupant:getLoungeIndex(), source = entity.id() })
+		occupant:sendEntityMessage("sbqForceSit", { index = occupant:getLoungeIndex(), source = entity.id() })
 		occupant:refreshLocation(occupant.location, occupant.subLocation, true)
 	end
 	for locationName, _ in pairs(sbq.SpeciesScript.locations) do
@@ -1615,7 +1615,7 @@ function sbq.Occupants.insertOccupant(newOccupant, force)
 	if occupant then
 		occupant:setLoungeEnabled(true)
 		occupant:setLoungeDismountable(false)
-		world.sendEntityMessage(occupant.entityId, "sbqForceSit", { index = occupant:getLoungeIndex(), source = entity.id() })
+		occupant:sendEntityMessage( "sbqForceSit", { index = occupant:getLoungeIndex(), source = entity.id() })
 		occupant:refreshLocation()
 		-- assume data being received is out of date and just use current
 		return false, "alreadyThere"
@@ -1709,13 +1709,7 @@ function sbq.Occupants.finishOccupantSetup(occupant)
 	occupant:refreshLocation(occupant.location, occupant.subLocation, true)
 	occupant:setLoungeEnabled(true)
 	occupant:setLoungeDismountable(false)
-	world.sendEntityMessage(occupant.entityId, "sbqForceSit", { index = occupant:getLoungeIndex(), source = entity.id() })
-
-	sbq.forceTimer(occupant.seat .. "Timeout", 1, function()
-		local occupant = sbq.Occupants.entityId[tostring(eid)]
-
-		if occupant and (occupant:entityLoungingIn() ~= occupant.entityId) then occupant:remove("failedToLounge") end
-	end)
+	occupant:sendEntityMessage("sbqForceSit", { index = occupant:getLoungeIndex(), source = entity.id() })
 	return true
 end
 
@@ -1860,6 +1854,9 @@ function sbq._Occupant:update(dt)
 	if not location then return self:remove("invalidLocation") end
 	if not world.entityExists(self.entityId) then return self:remove("entityDoesNotExist") end
 	if sbq.loungingIn() == self.entityId then return self:remove("recursiveLounge") end
+	if (occupant:entityLoungingIn() ~= occupant.entityId) then
+		occupant:sendEntityMessage("sbqForceSit", { index = occupant:getLoungeIndex(), source = entity.id() })
+	end
 	-- if (loungeable.entityLoungingIn(self.seat) ~= self.entityId) and not self.flags.newOccupant then return self:remove("noLongerLounging") end
 
 	if location.occupancy.settingsDirty then self:refreshLocation() end
