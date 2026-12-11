@@ -25,7 +25,18 @@ function init()
 	status.setStatusProperty = object.setConfigParameter
 
 	for _, v in ipairs(storage.sbqCapturedOccupants or {}) do
-		table.insert(sbq.Occupants.captured, sbq._CapturedOccupant.new(v))
+		sbq.Occupants.queueHudRefresh = true
+		local newOccupant = sbq._CapturedOccupant.new(v)
+		table.insert(sbq.Occupants.captured, newOccupant)
+		if newOccupant.temp then
+			-- objects can never warp to other worlds so we simply check if the prey is in the world
+			sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
+				newOccupant:remove("entityFound")
+				newOccupant:insert(found, true)
+			end)
+		else -- if newOccupant.trySpawn then -- objects should never end up with a complete NPC data but if they somehow do it should immediately spawn them
+			newOccupant:release(true)
+		end
 	end
 
 	sbq.dialogueTree = sbq.fetchConfigArray(config.getParameter("dialogueTree"))
@@ -92,10 +103,7 @@ function uninit()
 	sbq.uninit((object.health() > 0) and "uninit" or "died")
 	storage.sbqSettings = sbq.settings:save()
 	storage.sbqUpgrades = sbq.upgrades:save()
-	storage.sbqCapturedOccupants = jarray()
-	for _, capturedOccupant in ipairs(sbq.Occupants.captured) do
-		table.insert(storage.sbqCapturedOccupants, capturedOccupant:save())
-	end
+	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
 end
 
 function die()

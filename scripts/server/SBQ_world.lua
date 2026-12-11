@@ -9,10 +9,11 @@ function init()
 	message.setHandler("sbqSpawnNPC", function(_,_, ...)
 		return world.spawnNpc(...)
 	end)
-
 end
 function update(dt)
 
+end
+function preUninit()
 end
 function uninit()
 
@@ -22,7 +23,7 @@ function addClient(clientId, isLocal)
 
 end
 function removeClient(clientId)
-
+	-- universe.sendUniverseMessage(clientId, "sbqOnRemoveClient", "wooow ok")
 end
 
 local function loadVersioned(a, jsonVersion)
@@ -154,3 +155,4 @@ function sbqWorldRefreshOverrideSettings()
 	))
 
 end
+

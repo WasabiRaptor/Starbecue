@@ -264,13 +264,13 @@ function sbq.requestAction(forcing, action, target, ...)
 	return {sbq.SpeciesScript:requestAction(forcing, action, target, ...)}
 end
 
-function sbq.receiveOccupants(newOccupants)
+function sbq.receiveOccupants(newOccupants, force, ...)
 	if not sbq.SpeciesScript.active then return {false, "inactive"} end
-	return {sbq.SpeciesScript:receiveOccupants(newOccupants)}
+	return {sbq.SpeciesScript:receiveOccupants(newOccupants, force, ...)}
 end
-function sbq.receiveOccupant(newOccupant)
+function sbq.receiveOccupant(newOccupant, force, ...)
 	if not sbq.SpeciesScript.active then return {false, "inactive"} end
-	return {sbq.SpeciesScript:receiveOccupant(newOccupant)}
+	return {sbq.SpeciesScript:receiveOccupant(newOccupant, force, ...)}
 end
 function sbq.captureOccupant(eid)
 	if not sbq.SpeciesScript.active then return {false, "inactive"} end
@@ -320,13 +320,13 @@ function sbq._SpeciesScript:requestAction(forcing, action, target, ...)
 	return self.state:requestAction(forcing, action, target, ...)
 end
 
-function sbq._SpeciesScript:receiveOccupants(newOccupants)
+function sbq._SpeciesScript:receiveOccupants(newOccupants, force, ...)
 	if not self.state then return false, "missingState" end
-	return self.state:receiveOccupants(newOccupants)
+	return self.state:receiveOccupants(newOccupants, force, ...)
 end
-function sbq._SpeciesScript:receiveOccupant(newOccupant)
+function sbq._SpeciesScript:receiveOccupant(newOccupant, force, ...)
 	if not self.state then return false, "missingState" end
-	return self.state:receiveOccupant(newOccupant)
+	return self.state:receiveOccupant(newOccupant, force, ...)
 end
 function sbq._SpeciesScript:captureOccupant(eid)
 	if not self.state then return false, "missingState" end
@@ -456,14 +456,14 @@ function sbq._State:refreshActions()
 	status.setStatusProperty("sbqActionData", publicActionData)
 end
 
-function sbq._State:receiveOccupants(newOccupants)
+function sbq._State:receiveOccupants(newOccupants, force)
 	for _, newOccupant in ipairs(newOccupants) do
-		self:receiveOccupant(newOccupant)
+		self:receiveOccupant(newOccupant, force)
 	end
 	return true
 end
-function sbq._State:receiveOccupant(newOccupant)
-	local success, reason = sbq.Occupants.insertOccupant(newOccupant)
+function sbq._State:receiveOccupant(newOccupant, force)
+	local success, reason = sbq.Occupants.insertOccupant(newOccupant, force)
 	if success then
 		sbq.Occupants.queueHudRefresh = true
 	elseif reason ~= "alreadyThere" then
@@ -1607,7 +1607,7 @@ function sbq.Occupants.newOccupant(entityId, size, location, subLocation, flags)
 	return sbq.Occupants.finishOccupantSetup(occupant)
 end
 
-function sbq.Occupants.insertOccupant(newOccupant)
+function sbq.Occupants.insertOccupant(newOccupant, force)
 	-- sanity check
 	if not newOccupant.entityId then return false, "invalidEntityId" end
 	-- check if we already have them
@@ -1638,7 +1638,7 @@ function sbq.Occupants.insertOccupant(newOccupant)
 	end
 	local space, subLocation = location:hasSpace(newOccupant.size * newOccupant.sizeMultiplier)
 
-	if (not space) and not (newOccupant.flags.digested or newOccupant.flags.infused) then return false end
+	if not force and (not space) and not (newOccupant.flags.digested or newOccupant.flags.infused) then return false, "noSpace" end
 	-- if we receive data for an occupant that is infused somewhere we already have someone infused, then treat them as digested instead
 	if location.infusedEntity and sbq.Occupants.entityId[tostring(location.infusedEntity)] then
 		newOccupant.flags.infused = false
@@ -2479,9 +2479,15 @@ function sbq._Occupant:capture()
 	sbq.addRPC(self:sendEntityMessage("sbqGetCard"), function(card)
 		if card then
 			local humanoidConfig = self.entity:humanoidConfig()
+			local serverUUID
+			if world.isClient() then
+				serverUUID = universe.serverUuid()
+			else
+				serverUUID = world.callScriptContext("starbecue", "universe.serverUuid")
+			end
 			local newCapturedOccupant = {
 				captureId = sb.makeUuid(),
-				serverUUID = universe.serverUuid(),
+				serverUUID = serverUUID,
 
 				settings = sbq._Settings.new(
 					{},
@@ -2535,10 +2541,16 @@ function sbq._Occupant:save()
 	local humanoidConfig = self.entity:humanoidConfig()
 	local humanoidIdentity = self.entity:humanoidIdentity()
 	local wasPlayer = entityType == "player"
+	local serverUUID
+	if world.isClient() then
+		serverUUID = universe.serverUuid()
+	else
+		serverUUID = world.callScriptContext("starbecue", "universe.serverUuid")
+	end
 
 	local newCapturedOccupant = {
 		temp = true, -- mark this capture as temporary.
-		serverUUID = universe.serverUuid(),
+		serverUUID = serverUUID,
 		npcArgs = {
 			npcSpecies = humanoidIdentity.species,
 			npcType = wasPlayer and "generictenant" or self.entity:typeName(),
@@ -2664,11 +2676,11 @@ function _CapturedOccupant:remove(reason)
 	sbq.Occupants.queueHudRefresh = true
 	return true
 end
-function _CapturedOccupant:release()
+function _CapturedOccupant:release(force)
 	if not (self.npcArgs.npcParam.wasPlayer or self.temp) then
 		if self.npcArgs.npcParam.scriptConfig.uniqueId then
 			sbq.addRPC(world.findUniqueEntity(self.npcArgs.npcParam.scriptConfig.uniqueId), function(found)
-				if self.attemptedRelease then
+				if self.attemptedRelease or force then
 					local npcConfig = root.npcConfig(self.npcArgs.npcType)
 					local item = root.assetJson("/sbqItemTemplates.config:npcCard")
 					if npcConfig.scriptConfig.isOC then
@@ -2718,8 +2730,8 @@ function _CapturedOccupant:respawn()
 	end
 	local function insertNewOccupant(entityId)
 		if not entityId then return end
-		self:insert(entityId)
 		self:remove("respawned")
+		self:insert(entityId, true)
 	end
 	if world.isServer() then
 		insertNewOccupant(world.spawnNpc(entity.position(), self.npcArgs.npcSpecies, self.npcArgs.npcType, self.npcArgs.npcLevel, self.npcArgs.npcSeed, self.npcArgs.npcParam))
@@ -2729,8 +2741,8 @@ function _CapturedOccupant:respawn()
 		end)
 	end
 end
-function _CapturedOccupant:insert(entityId)
-		local success, reason = sbq.Occupants.insertOccupant({
+function _CapturedOccupant:insert(entityId, force)
+		return sbq.Occupants.insertOccupant({
 		entityId = entityId,
 
 		time = self.time,
@@ -2749,7 +2761,7 @@ function _CapturedOccupant:insert(entityId)
 		locationSettings = self.locationSettings,
 
 		progressBar = self.progressBar,
-	})
+	},force)
 end
 
 
@@ -2802,4 +2814,18 @@ function sbq._Occupant:infuseParameters(slot)
 		bodyFullbright = humanoidConfig.bodyFullbright,
 		size = self.size
 	}, infuseSettings
+end
+
+function sbq.storeCapturedOccupants()
+	local capturedOccupants = jarray()
+	for _, tempCaptured in ipairs(sbq.Occupants.list) do
+		local saved = tempCaptured:save()
+		if saved then
+			table.insert(capturedOccupants, saved)
+		end
+	end
+	for _, capturedOccupant in ipairs(sbq.Occupants.captured) do
+		table.insert(capturedOccupants, capturedOccupant:save())
+	end
+	return capturedOccupants
 end

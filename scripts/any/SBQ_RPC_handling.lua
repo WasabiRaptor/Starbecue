@@ -1,13 +1,11 @@
 function sbq.checkRPCsFinished(dt)
 	local finished = {}
-	for i, entry in ipairs(sbq.rpcList) do
+	for i = #sbq.rpcList, 1, -1 do
+		local entry = sbq.rpcList[i]
 		entry.dt = entry.dt + dt -- I think this is good to have, incase the time passed since the RPC was put into play is important
 		if sbq.checkRPCFinished(entry.rpc, entry.callback, entry.failCallback, entry.dt) then
-			table.insert(finished, 1, i)
+			table.remove(sbq.rpcList, i)
 		end
-	end
-	for _, i in ipairs(finished) do
-		table.remove(sbq.rpcList, i)
 	end
 	for name, entry in pairs(sbq.namedRPCList) do
 		entry.dt = entry.dt + dt -- I think this is good to have, incase the time passed since the RPC was put into play is important
@@ -22,7 +20,7 @@ function sbq.checkRPCFinished(rpc, callback, failCallback, ...)
 		if rpc:succeeded() and callback then
 			callback(rpc:result(), ...)
 		elseif failCallback ~= nil then
-			failCallback(false, ...)
+			failCallback(rpc:error(), ...)
 		end
 		return true
 	end
@@ -31,17 +29,15 @@ end
 
 sbq.rpcList = {}
 function sbq.addRPC(rpc, callback, failCallback, ...)
-	if not rpc then return end
 	if not sbq.checkRPCFinished(rpc, callback, failCallback, 0, ...) then
 		if callback ~= nil or failCallback ~= nil  then
-			table.insert(sbq.rpcList, {rpc = rpc, callback = callback, failCallback = failCallback, dt = 0, args = {...}})
+			table.insert(sbq.rpcList, 1, {rpc = rpc, callback = callback, failCallback = failCallback, dt = 0, args = {...}})
 		end
 	end
 end
 
 sbq.namedRPCList = {}
 function sbq.addNamedRPC(name, rpc, callback, failCallback, ...)
-	if not rpc then return end
 	if not sbq.checkRPCFinished(rpc, callback, failCallback, 0, ...) then
 		if (callback ~= nil or failCallback ~= nil) and name and not sbq.namedRPCList[name] then
 			sbq.namedRPCList[name] = {rpc = rpc, callback = callback, failCallback = failCallback, dt = 0, args = {...}}

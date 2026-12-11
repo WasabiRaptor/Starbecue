@@ -130,6 +130,21 @@ function init()
 
 		tenant.despawn(false)
 
+		local ps = preservedStorage()
+		if sbq.storeCapturedOccupants then
+			ps.sbqCapturedOccupants = sbq.storeCapturedOccupants()
+			for _, occupant in ipairs(ps.sbqCapturedOccupants or {}) do
+				if occupant.content.temp then
+					local response = world.sendEntityMessage(occupant.content.npcArgs.npcParam.scriptConfig.uniqueId, "sbqPreyWarpRequest", request):result()
+					if response and response.npcArgs then
+						occupant.content.npcArgs = response.npcArgs
+						occupant.content.temp = false
+						occupant.content.trySpawn = true
+					end
+				end
+			end
+		end
+
 		local npcArgs = {
 			npcType = npc.npcType(),
 			npcLevel = npc.level(),
@@ -140,7 +155,7 @@ function init()
 				humanoidParameters = npc.getHumanoidParameters(),
 				scriptConfig = {
 					uniqueId = entity.uniqueId(),
-					initialStorage = preservedStorage(),
+					initialStorage = ps,
 				},
 				statusControllerSettings = {
 					statusProperties = {

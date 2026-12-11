@@ -63,16 +63,19 @@ function init()
 									newOccupant.trySpawn = true
 									newOccupant:release()
 								elseif response.playerId then
-
+									newOccupant:remove("entityFound")
+									newOccupant:insert(response.playerId, true)
 								end
 							end
+						end, function()
+							newOccupant:release(true)
 						end
 					)
 				end
 				if (player.worldId() == newOccupant.worldId) then
 					sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
-						newOccupant:insert(found)
 						newOccupant:remove("entityFound")
+						newOccupant:insert(found, true)
 					end, sendRequest)
 				else
 					sendRequest()
@@ -375,16 +378,7 @@ function uninit()
 	storage.sbqUpgrades = sbq.upgrades:save()
 	player.setProperty("sbqSettingsStorage", storage.sbqSettings)
 	player.setProperty("sbqUpgradesStorage", storage.sbqUpgrades)
-	storage.sbqCapturedOccupants = jarray()
-	for _, tempCaptured in ipairs(sbq.Occupants.list) do
-		local saved = tempCaptured:save()
-		if saved then
-			table.insert(storage.sbqCapturedOccupants, saved)
-		end
-	end
-	for _, capturedOccupant in ipairs(sbq.Occupants.captured) do
-		table.insert(storage.sbqCapturedOccupants, capturedOccupant:save())
-	end
+	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
 	player.setProperty("sbqCapturedOccupants", storage.sbqCapturedOccupants)
 end
 

@@ -28,14 +28,68 @@ end
 
 function init()
 	old.init()
-	for _, v in ipairs(storage.sbqCapturedOccupants or {}) do
-		table.insert(sbq.Occupants.captured, sbq._CapturedOccupant.new(v))
-	end
 
 	if not self.uniqueId then
 		self.uniqueId = sb.makeUuid()
 		_ENV.updateUniqueId()
 	end
+	for _, v in ipairs(storage.sbqCapturedOccupants or {}) do
+		sbq.Occupants.queueHudRefresh = true
+		local newOccupant = sbq._CapturedOccupant.new(v)
+		table.insert(sbq.Occupants.captured, newOccupant)
+	end
+
+	-- we have to delay this because the world script contexts don't exist until after init, dumb
+	sbq.timer("sbqPreyWarpRequest", 0, function() 
+		for _, newOccupant in ipairs(sbq.Occupants.captured or {}) do
+			if newOccupant.temp then
+				-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
+				if (newOccupant.serverUUID == (world.callScriptContext("starbecue", "universe.serverUuid"))) then
+					local function sendRequest()
+
+						local request = {
+							preyWorldId = newOccupant.worldId,
+							preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
+							preyWasPlayer = newOccupant.npcArgs.npcParam.wasPlayer,
+
+							predUUID = entity.uniqueId(),
+							predWorldId = world.id(),
+							predName = npc.name(),
+						}
+						sbq.addRPC(
+							world.callScriptContext("starbecue", "universe.sendOwnUniverseMessage", "sbqPreyWarpRequest", request),
+							function (response)
+								if response then
+									if response.npcArgs then
+										newOccupant.npcArgs = response.npcArgs
+										newOccupant.temp = false
+										newOccupant.trySpawn = true
+										newOccupant:release()
+									elseif response.playerId then
+										newOccupant:remove("entityFound")
+										newOccupant:insert(response.playerId, true)
+									end
+								end
+							end, function()
+								newOccupant:release(true)
+							end
+						)
+					end
+					if (world.id() == newOccupant.worldId) then
+						sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
+							newOccupant:remove("entityFound")
+							newOccupant:insert(found, true)
+						end, sendRequest)
+					else
+						sendRequest()
+					end
+				end
+			else -- if newOccupant.trySpawn then -- NPCs should never hold onto non-temp captured occupants, and should *always* attempt to spawn them
+				newOccupant:release()
+			end
+		end
+	end)
+
 
 	local humanoidConfig = npc.humanoidConfig()
 	sbq.humanoidInit()
@@ -118,10 +172,7 @@ end
 function uninit()
 	old.uninit()
 	sbq.uninit(status.resourcePositive("health") and "uninit" or "died")
-	storage.sbqCapturedOccupants = jarray()
-	for _, capturedOccupant in ipairs(sbq.Occupants.captured) do
-		table.insert(storage.sbqCapturedOccupants, capturedOccupant:save())
-	end
+	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
 end
 
 function refreshHumanoidParameters()
