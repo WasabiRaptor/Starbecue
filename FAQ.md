@@ -27,7 +27,7 @@
 > You are limited to a certain number of prey slots, determined by how many of SBQ's rock candies you've eaten to upgrade your vore power, it eventually caps at 32 slots.
 
 ### Q: If I get transformed and upgrade my ship while a different species will it break?
-> Thats a 'bug' in retail from modifying player data, and fixed in OSB by having the ship's species as a seperate value in the player/ship data.
+> Thats a 'bug' in retail from modifying player data, and fixed in OSB by having the ship's species as a separate value in the player/ship data.
 
 ### Q: I got transformed but don't like how I look!
 > `/sbq customize` will open a little menu to change your appearance for your current species.
