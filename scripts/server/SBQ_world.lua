@@ -5,10 +5,6 @@ function init()
 	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
 		return world.sendEntityMessage(request.preyUUID, "sbqPreyWarpRequest", request)
 	end)
-	-- all because we can't get a fucking RPC for spawning entities on client in retail
-	message.setHandler("sbqSpawnNPC", function(_,_, ...)
-		return world.spawnNpc(...)
-	end)
 end
 function update(dt)
 
@@ -19,11 +15,31 @@ function uninit()
 
 end
 
+local clientIdMap = {}
+
 function addClient(clientId, isLocal)
+	local uuid = universe.uuidForClient(clientId)
+	clientIdMap[uuid] = clientId
 
 end
-function removeClient(clientId)
-	-- universe.sendUniverseMessage(clientId, "sbqOnRemoveClient", "wooow ok")
+
+function removeClient(clientId, reason)
+	local uuid = universe.uuidForClient(clientId)
+	local entityMethods = world.entity(world.loadUniqueEntity(uuid))
+	local occupantStorage = entityMethods:statusProperty("sbqOccupantStorage")
+	local occupants = entityMethods:statusProperty("sbqOccupants")
+	if reason == "" then -- disconnected
+		if occupantStorage then
+			world.sendEntityMessage(occupantStorage.content.predUUID, "sbqCaptureOccupant", uuid, true)
+		end
+	end
+	
+	-- I could be sending data through on disconnection, but I don't want to risk it.
+
+	-- local package = {
+
+	-- }
+	-- universe.sendUniverseMessage(clientId, "sbqOnRemoveClient", package)
 end
 
 local function loadVersioned(a, jsonVersion)

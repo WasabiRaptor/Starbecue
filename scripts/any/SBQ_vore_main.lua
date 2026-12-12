@@ -471,10 +471,10 @@ function sbq._State:receiveOccupant(newOccupant, force)
 	end
 	return success, reason
 end
-function sbq._State:captureOccupant(id)
+function sbq._State:captureOccupant(id, ...)
 	local occupant = sbq.Occupants.entityId[tostring(id)]
 	if not occupant then return false, "missingOccupant" end
-	return occupant:capture()
+	return occupant:capture(...)
 end
 function sbq._State:releaseCapturedOccupant(uuid)
 	for i = #sbq.Occupants.captured, 1, -1 do
@@ -1854,8 +1854,8 @@ function sbq._Occupant:update(dt)
 	if not location then return self:remove("invalidLocation") end
 	if not world.entityExists(self.entityId) then return self:remove("entityDoesNotExist") end
 	if sbq.loungingIn() == self.entityId then return self:remove("recursiveLounge") end
-	if (occupant:entityLoungingIn() ~= occupant.entityId) then
-		occupant:sendEntityMessage("sbqForceSit", { index = occupant:getLoungeIndex(), source = entity.id() })
+	if (self:entityLoungingIn() ~= self.entityId) then
+		self:sendEntityMessage("sbqForceSit", { index = self:getLoungeIndex(), source = entity.id() })
 	end
 	-- if (loungeable.entityLoungingIn(self.seat) ~= self.entityId) and not self.flags.newOccupant then return self:remove("noLongerLounging") end
 
@@ -2471,8 +2471,18 @@ function sbq._Occupant:debugLogError(json)
 	sbq.debugLogError(("[%s][%s]%s"):format(self.seat, world.entityName(self.entityId), json))
 end
 
-function sbq._Occupant:capture()
+function sbq._Occupant:capture(tempCapture)
 	if self.flags.releasing or self.flags.digesting or self.flags.newOccupant then return false, "invalidState" end
+	local entityType = self.entity:type()
+	if not ((entityType == "player") or (entityType == "npc")) then return false, "invalidEntityType" end
+	if tempCapture then
+		local newCapturedOccupant = _CapturedOccupant.new(self:save()) 
+		table.insert(sbq.Occupants.captured, newCapturedOccupant)
+		table.insert(self:getLocation().occupancy.captured, newCapturedOccupant)
+		self:remove("captured")
+		return true
+	end
+
 	sbq.addRPC(self:sendEntityMessage("sbqGetCard"), function(card)
 		if card then
 			local humanoidConfig = self.entity:humanoidConfig()
@@ -2725,17 +2735,23 @@ function _CapturedOccupant:respawn()
 			crewPred = following and (world.entityType(eid) == "player")
 		end
 	end
-	local function insertNewOccupant(entityId)
-		if not entityId then return end
+	local entityId = world.spawnNpc(entity.position(), self.npcArgs.npcSpecies, self.npcArgs.npcType, self.npcArgs.npcLevel, self.npcArgs.npcSeed, self.npcArgs.npcParam)
+	if entityId then
 		self:remove("respawned")
 		self:insert(entityId, true)
-	end
-	if world.isServer() then
-		insertNewOccupant(world.spawnNpc(entity.position(), self.npcArgs.npcSpecies, self.npcArgs.npcType, self.npcArgs.npcLevel, self.npcArgs.npcSeed, self.npcArgs.npcParam))
+	elseif self.npcArgs.npcParam.scriptConfig.uniqueId then
+		local attempts = 0
+		local function tryGetEntityId()
+			if attempts > 10 then return end
+			attempts = attempts + 1
+			sbq.addRPC(world.sendEntityMessage(self.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(entityId)
+				self:remove("respawned")
+				self:insert(entityId, true)
+			end, tryGetEntityId)
+		end
+		tryGetEntityId()
 	else
-		sbq.addRPC(universe.sendServerUniverseMessage("sbqSpawnNPC", player.worldId(), entity.position(), self.npcArgs.npcSpecies, self.npcArgs.npcType, self.npcArgs.npcLevel, self.npcArgs.npcSeed, self.npcArgs.npcParam), insertNewOccupant, function() 
-			sbq.logError("Failed to respawn occupant.")
-		end)
+		self:remove("respawned")
 	end
 end
 function _CapturedOccupant:insert(entityId, force)

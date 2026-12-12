@@ -44,7 +44,7 @@ function init()
 		for _, newOccupant in ipairs(sbq.Occupants.captured or {}) do
 			if newOccupant.temp then
 				-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
-				if (newOccupant.serverUUID == (world.callScriptContext("starbecue", "universe.serverUuid"))) then
+				if (newOccupant.serverUUID == (world.callScriptContext("starbecue", "universe.serverUuid"))) or newOccupant.npcArgs.npcParam.wasPlayer then
 					local function sendRequest()
 
 						local request = {
@@ -55,6 +55,8 @@ function init()
 							predUUID = entity.uniqueId(),
 							predWorldId = world.id(),
 							predName = npc.name(),
+
+							position = entity.position(),
 						}
 						sbq.addRPC(
 							world.callScriptContext("starbecue", "universe.sendOwnUniverseMessage", "sbqPreyWarpRequest", request),

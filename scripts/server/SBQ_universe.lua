@@ -14,7 +14,7 @@ function init()
 			local clientId = clientIdMap[request.preyUUID]
 			if clientId then
 				if universe.clientWorld(clientId) ~= request.predWorldId then
-					universe.warpClient(clientId, request.predWorldId.."="..request.predUUID)
+					universe.warpClient(clientId, ("%s=%d.%d"):format(request.predWorldId, math.floor(request.position[1]), math.floor(request.position[2])))
 				end
 				return universe.sendUniverseMessage(clientId, "sbqPlayerPreyWarpRequest", request)
 			else
@@ -33,9 +33,6 @@ function init()
 		end
 		return universe.sendWorldMessage(request.preyWorldId, "sbqPreyWarpRequest", request)
 	end)
-	message.setHandler("sbqSpawnNPC", function(_,_, world, ...)
-		return universe.sendWorldMessage(world, "sbqSpawnNPC", ...)
-	end)
 end
 function update(dt)
 
@@ -51,7 +48,7 @@ function acceptConnection(clientId)
 	local playerRequest = playerRequests[uuid]
 	if playerRequest then
 		if universe.clientWorld(clientId) ~= playerRequest.request.predWorldId then
-			universe.warpClient(clientId, playerRequest.request.predWorldId.."="..playerRequest.request.predUUID)
+			universe.warpClient(clientId, playerRequest.request.predWorldId)
 		end
 		playerRequest.keeper:chain(universe.sendUniverseMessage(clientId, "sbqPlayerPreyWarpRequest", request))
 	end

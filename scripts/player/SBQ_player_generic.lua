@@ -40,51 +40,59 @@ function init()
 		sbq.Occupants.queueHudRefresh = true
 		local newOccupant = sbq._CapturedOccupant.new(v)
 		table.insert(sbq.Occupants.captured, newOccupant)
-		if newOccupant.temp then
-			-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
-			if (newOccupant.serverUUID == universe.serverUuid()) or (newOccupant.worldId == player.ownShipWorldId()) then
-				local function sendRequest()
-					local request = {
-						preyWorldId = newOccupant.worldId,
-						preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
-						preyWasPlayer = newOccupant.npcArgs.npcParam.scriptConfig.wasPlayer,
-
-						predUUID = entity.uniqueId(),
-						predWorldId = player.worldId(),
-						predName = player.name(),
-					}
-					sbq.addRPC(
-						universe.sendServerUniverseMessage("sbqPreyWarpRequest", request),
-						function (response)
-							if response then
-								if response.npcArgs then
-									newOccupant.npcArgs = response.npcArgs
-									newOccupant.temp = false
-									newOccupant.trySpawn = true
-									newOccupant:release()
-								elseif response.playerId then
-									newOccupant:remove("entityFound")
-									newOccupant:insert(response.playerId, true)
-								end
-							end
-						end, function()
-							newOccupant:release(true)
-						end
-					)
-				end
-				if (player.worldId() == newOccupant.worldId) then
-					sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
-						newOccupant:remove("entityFound")
-						newOccupant:insert(found, true)
-					end, sendRequest)
-				else
-					sendRequest()
-				end
-			end
-		elseif newOccupant.trySpawn then
-			newOccupant:release()
-		end
 	end
+
+	sbq.timer("sbqPreyWarpRequest", 0, function() 
+		for _, newOccupant in ipairs(sbq.Occupants.captured or {}) do
+			if newOccupant.temp then
+				-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
+				if (newOccupant.serverUUID == universe.serverUuid()) or (newOccupant.worldId == player.ownShipWorldId()) or newOccupant.npcArgs.npcParam.wasPlayer then
+					local function sendRequest()
+						local request = {
+							preyWorldId = newOccupant.worldId,
+							preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
+							preyWasPlayer = newOccupant.npcArgs.npcParam.wasPlayer,
+
+							predUUID = entity.uniqueId(),
+							predWorldId = player.worldId(),
+							predName = player.name(),
+
+							position = entity.position(),
+						}
+						sbq.addRPC(
+							universe.sendServerUniverseMessage("sbqPreyWarpRequest", request),
+							function (response)
+								if response then
+									if response.npcArgs then
+										newOccupant.npcArgs = response.npcArgs
+										newOccupant.temp = false
+										newOccupant.trySpawn = true
+										newOccupant:release()
+									elseif response.playerId then
+										newOccupant:remove("entityFound")
+										newOccupant:insert(response.playerId, true)
+									end
+								end
+							end, function()
+								newOccupant:release(true)
+							end
+						)
+					end
+					if (player.worldId() == newOccupant.worldId) then
+						sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
+							newOccupant:remove("entityFound")
+							newOccupant:insert(found, true)
+						end, sendRequest)
+					else
+						sendRequest()
+					end
+				end
+			elseif newOccupant.trySpawn then
+				newOccupant:release()
+			end
+		end
+	end)
+
 
 	local speciesConfig = root.speciesConfig(player.species())
 	local humanoidConfig = player.humanoidConfig()
