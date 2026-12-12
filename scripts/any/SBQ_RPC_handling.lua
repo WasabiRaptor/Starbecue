@@ -1,10 +1,13 @@
 function sbq.checkRPCsFinished(dt)
 	local finished = {}
-	for i = #sbq.rpcList, 1, -1 do
+	local i = 1
+	while i <= #sbq.rpcList do
 		local entry = sbq.rpcList[i]
 		entry.dt = entry.dt + dt -- I think this is good to have, incase the time passed since the RPC was put into play is important
 		if sbq.checkRPCFinished(entry.rpc, entry.callback, entry.failCallback, entry.dt) then
 			table.remove(sbq.rpcList, i)
+		else
+			i = i + 1
 		end
 	end
 	for name, entry in pairs(sbq.namedRPCList) do
@@ -31,7 +34,7 @@ sbq.rpcList = {}
 function sbq.addRPC(rpc, callback, failCallback, ...)
 	if not sbq.checkRPCFinished(rpc, callback, failCallback, 0, ...) then
 		if callback ~= nil or failCallback ~= nil  then
-			table.insert(sbq.rpcList, 1, {rpc = rpc, callback = callback, failCallback = failCallback, dt = 0, args = {...}})
+			table.insert(sbq.rpcList, {rpc = rpc, callback = callback, failCallback = failCallback, dt = 0, args = {...}})
 		end
 	end
 end
