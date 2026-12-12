@@ -1,5 +1,5 @@
 local entityId
-local warpRequest
+local warpRequests = {}
 function init()
     message.setHandler("sbqOnDisconnection", function(_,_, msg)
         sb.logInfo(msg)
@@ -8,16 +8,18 @@ function init()
         sb.logInfo(msg)
     end)
 
-    message.setHandler("sbqPlayerPreyWarpRequest", function(_,_, request)
-        if warpRequest then
-            warpRequest.keeper:fail("newRequest")
+    message.setHandler("sbqPreyWarpRequest", function(_,_, request)
+        if warpRequests[request.preyUUID] then
+            warpRequests[request.preyUUID].keeper:fail("newRequest")
         end
         local rpcPromise = sb.makePromise()
-        warpRequest = {
+        warpRequests[request.preyUUID] = {
             promise = rpcPromise[1],
             keeper = rpcPromise[2],
             request = request,
         }
+        universe.sendMainWorldMessage("sbqPreyWarpRequest", request)
+
         return rpcPromise[1]
     end)
 
@@ -26,12 +28,10 @@ end
 function update()
     if not universe.isConnected() then return end
     if not universe.isInWorld() then return end
-    if warpRequest then
-        if universe.mainWorldId() == warpRequest.request.predWorldId then
-            warpRequest.keeper:fulfill({
-                playerId = universe.callMainWorldScriptContext("starbecue", "world.mainPlayer")
-            })
-            warpRequest = nil
+    for k, v in pairs(warpRequests) do
+        if universe.mainWorldId() == v.request.predWorldId then
+            v.keeper:chain(universe.sendMainWorldMessage("sbqPreyWarpRequest", v.request))
+            warpRequests[k] = nil
         end
     end
 end

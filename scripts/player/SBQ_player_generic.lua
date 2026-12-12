@@ -32,6 +32,8 @@ function init()
 	sbq.setHumanoidIdentity = player.setHumanoidIdentity
 	sbq.getItemSlot = player.equippedItem
 	sbq.setItemSlot = player.setEquippedItem
+	sbq.serverUuid = universe.serverUuid
+	sbq.worldId = player.worldId
 
 	sbq.config = root.assetJson("/sbq.config")
 	sbq.pronouns = root.assetJson("/sbqPronouns.config")
@@ -56,6 +58,7 @@ function init()
 							predUUID = entity.uniqueId(),
 							predWorldId = player.worldId(),
 							predName = player.name(),
+							predSpecies = player.species(),
 
 							position = entity.position(),
 						}
@@ -358,6 +361,24 @@ function init()
 	end)
 	message.setHandler("sbqRequestFailed", function (_,_,success,reason)
 		interface.queueMessage(sbq.getString(":request_" .. tostring(reason)))
+	end)
+
+	message.setHandler("sbqAwaitPreyWarpRequest", function(_,_, species)
+		local cinematic = root.assetJson("/client.config:speciesWarpCinematic")[species]
+		if cinematic then
+			player.playCinematic(cinematic)
+		end
+
+	end)
+	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
+		if request.predWorldId == player.worldId() then
+			player.playCinematic()
+		end
+
+		return {
+			playerId = player.id()
+		}
+		
 	end)
 
 	sbq.timer("preyMissingWaitPrompt", 60)

@@ -2486,15 +2486,10 @@ function sbq._Occupant:capture(tempCapture)
 	sbq.addRPC(self:sendEntityMessage("sbqGetCard"), function(card)
 		if card then
 			local humanoidConfig = self.entity:humanoidConfig()
-			local serverUUID
-			if world.isClient() then
-				serverUUID = universe.serverUuid()
-			else
-				serverUUID = world.callScriptContext("starbecue", "universe.serverUuid")
-			end
 			local newCapturedOccupant = {
 				captureId = sb.makeUuid(),
-				serverUUID = serverUUID,
+				serverUUID = sbq.serverUuid(),
+				worldId = sbq.worldId(),
 
 				settings = sbq._Settings.new(
 					{},
@@ -2525,11 +2520,6 @@ function sbq._Occupant:capture(tempCapture)
 
 				progressBar = self.progressBar,
 			}
-			if world.id then
-				newCapturedOccupant.worldId = world.id()
-			elseif player then
-				newCapturedOccupant.worldId = player.worldId()
-			end
 			setmetatable(newCapturedOccupant, _CapturedOccupant)
 			table.insert(sbq.Occupants.captured, newCapturedOccupant)
 			table.insert(self:getLocation().occupancy.captured, newCapturedOccupant)
@@ -2548,16 +2538,11 @@ function sbq._Occupant:save()
 	local humanoidConfig = self.entity:humanoidConfig()
 	local humanoidIdentity = self.entity:humanoidIdentity()
 	local wasPlayer = entityType == "player"
-	local serverUUID
-	if world.isClient() then
-		serverUUID = universe.serverUuid()
-	else
-		serverUUID = world.callScriptContext("starbecue", "universe.serverUuid")
-	end
 
 	local newCapturedOccupant = {
 		temp = true, -- mark this capture as temporary.
-		serverUUID = serverUUID,
+		serverUUID = sbq.serverUuid(),
+		worldId = sbq.worldId(),
 		npcArgs = {
 			npcSpecies = humanoidIdentity.species,
 			npcType = wasPlayer and "generictenant" or self.entity:typeName(),
@@ -2597,11 +2582,6 @@ function sbq._Occupant:save()
 
 		progressBar = self.progressBar,
 	}
-	if world.id then
-		newCapturedOccupant.worldId = world.id()
-	elseif player then
-		newCapturedOccupant.worldId = player.worldId()
-	end
 			
 	return root.makeCurrentVersionedJson("sbqCapturedOccupant", newCapturedOccupant)
 end

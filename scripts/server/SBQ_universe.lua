@@ -14,9 +14,11 @@ function init()
 			local clientId = clientIdMap[request.preyUUID]
 			if clientId then
 				if universe.clientWorld(clientId) ~= request.predWorldId then
-					universe.warpClient(clientId, ("%s=%d.%d"):format(request.predWorldId, math.floor(request.position[1]), math.floor(request.position[2])))
+					local warpAction = ("%s=%d.%d"):format(request.predWorldId, math.floor(request.position[1]), math.floor(request.position[2]))
+					sb.logInfo(warpAction)
+					universe.warpClient(clientId, warpAction)
 				end
-				return universe.sendUniverseMessage(clientId, "sbqPlayerPreyWarpRequest", request)
+				return universe.sendUniverseMessage(clientId, "sbqPreyWarpRequest", request)
 			else
 				if playerRequests[request.preyUUID] then
 					-- fail the existing request for this prey

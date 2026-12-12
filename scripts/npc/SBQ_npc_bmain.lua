@@ -47,6 +47,13 @@ function init()
 	sbq.setLoungeControlHeld = npc.setLoungeControlHeld
 	sbq.isLoungeControlHeld = npc.isLoungeControlHeld
 
+	sbq.serverUuid = function() 
+		local res = world.callScriptContext("starbecue", "universe.serverUuid")
+		sbq.serverUUID = function() return res end
+		return res
+	end
+	sbq.worldId = world.id
+
 	sbq.config = root.assetJson("/sbq.config")
 	sbq.pronouns = root.assetJson("/sbqPronouns.config")
 
@@ -118,6 +125,9 @@ function init()
 	if occupantData then
 		occupantData = root.loadVersionedJson(occupantData, "sbqOccupantStorage")
 	end
+
+	message.setHandler("sbqAwaitPreyWarpRequest", function(_,_)
+	end)
 
 	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
 		tenant.backup()

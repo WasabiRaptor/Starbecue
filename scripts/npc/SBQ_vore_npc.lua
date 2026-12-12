@@ -40,11 +40,12 @@ function init()
 	end
 
 	-- we have to delay this because the world script contexts don't exist until after init, dumb
-	sbq.timer("sbqPreyWarpRequest", 0, function() 
+	sbq.timer("sbqPreyWarpRequest", 0, function()
+		sbq.serverUuid() -- just so it always gets it
 		for _, newOccupant in ipairs(sbq.Occupants.captured or {}) do
 			if newOccupant.temp then
 				-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
-				if (newOccupant.serverUUID == (world.callScriptContext("starbecue", "universe.serverUuid"))) or newOccupant.npcArgs.npcParam.wasPlayer then
+				if (newOccupant.serverUUID == sbq.serverUuid()) or newOccupant.npcArgs.npcParam.wasPlayer then
 					local function sendRequest()
 
 						local request = {
@@ -55,6 +56,7 @@ function init()
 							predUUID = entity.uniqueId(),
 							predWorldId = world.id(),
 							predName = npc.name(),
+							predSpecies = npc.species(),
 
 							position = entity.position(),
 						}

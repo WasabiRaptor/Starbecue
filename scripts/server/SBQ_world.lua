@@ -32,6 +32,10 @@ function removeClient(clientId, reason)
 		if occupantStorage then
 			world.sendEntityMessage(occupantStorage.content.predUUID, "sbqCaptureOccupant", uuid, true)
 		end
+	elseif reason:find("^WarpingPlayer:") then
+		for _, v in ipairs(occupants) do
+			world.sendEntityMessage(v.uniqueId, "sbqAwaitPreyWarpRequest", entityMethods:species())
+		end
 	end
 	
 	-- I could be sending data through on disconnection, but I don't want to risk it.

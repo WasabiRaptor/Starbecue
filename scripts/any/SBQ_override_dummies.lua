@@ -46,3 +46,6 @@ end
 
 function sbq.loungingIn()
 end
+
+function sbq.serverUuid()
+end

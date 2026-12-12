@@ -22,22 +22,32 @@ function init()
 	sbq.say = object.say
 	sbq.sayPortrait = object.sayPortrait
 
+	sbq.serverUuid = function() 
+		local res = world.callScriptContext("starbecue", "universe.serverUuid")
+		sbq.serverUUID = function() return res end
+		return res
+	end
+	sbq.worldId = world.id
+
 	status.setStatusProperty = object.setConfigParameter
 
-	for _, v in ipairs(storage.sbqCapturedOccupants or {}) do
-		sbq.Occupants.queueHudRefresh = true
-		local newOccupant = sbq._CapturedOccupant.new(v)
-		table.insert(sbq.Occupants.captured, newOccupant)
-		if newOccupant.temp then
-			-- objects can never warp to other worlds so we simply check if the prey is in the world
-			sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
-				newOccupant:remove("entityFound")
-				newOccupant:insert(found, true)
-			end)
-		else -- if newOccupant.trySpawn then -- objects should never end up with a complete NPC data but if they somehow do it should immediately spawn them
-			newOccupant:release(true)
+	sbq.timer("sbqPreyWarpRequest", 0, function() 
+		sbq.serverUuid() -- just so it always gets it
+		for _, v in ipairs(storage.sbqCapturedOccupants or {}) do
+			sbq.Occupants.queueHudRefresh = true
+			local newOccupant = sbq._CapturedOccupant.new(v)
+			table.insert(sbq.Occupants.captured, newOccupant)
+			if newOccupant.temp then
+				-- objects can never warp to other worlds so we simply check if the prey is in the world
+				sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
+					newOccupant:remove("entityFound")
+					newOccupant:insert(found, true)
+				end)
+			else -- if newOccupant.trySpawn then -- objects should never end up with a complete NPC data but if they somehow do it should immediately spawn them
+				newOccupant:release(true)
+			end
 		end
-	end
+	end)
 
 	sbq.dialogueTree = sbq.fetchConfigArray(config.getParameter("dialogueTree"))
 
