@@ -47,37 +47,7 @@ function init()
 				-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
 				if (newOccupant.serverUUID == sbq.serverUuid()) or newOccupant.npcArgs.npcParam.wasPlayer then
 					local function sendRequest()
-
-						local request = {
-							preyWorldId = newOccupant.worldId,
-							preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
-							preyWasPlayer = newOccupant.npcArgs.npcParam.wasPlayer,
-
-							predUUID = entity.uniqueId(),
-							predWorldId = world.id(),
-							predName = npc.name(),
-							predSpecies = npc.species(),
-
-							position = entity.position(),
-						}
-						sbq.addRPC(
-							world.callScriptContext("starbecue", "universe.sendOwnUniverseMessage", "sbqPreyWarpRequest", request),
-							function (response)
-								if response then
-									if response.npcArgs then
-										newOccupant.npcArgs = response.npcArgs
-										newOccupant.temp = false
-										newOccupant.trySpawn = true
-										newOccupant:release()
-									elseif response.playerId then
-										newOccupant:remove("entityFound")
-										newOccupant:insert(response.playerId, true)
-									end
-								end
-							end, function()
-								newOccupant:release(true)
-							end
-						)
+						newOccupant:sendPreyWarpRequest()
 					end
 					if (world.id() == newOccupant.worldId) then
 						sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
@@ -175,8 +145,8 @@ end
 
 function uninit()
 	old.uninit()
-	sbq.uninit(status.resourcePositive("health") and "uninit" or "died")
 	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
+	sbq.uninit(status.resourcePositive("health") and "uninit" or "died")
 end
 
 function refreshHumanoidParameters()

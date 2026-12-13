@@ -12,7 +12,7 @@ function init()
 	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
 		if request.preyWasPlayer then
 			local clientId = clientIdMap[request.preyUUID]
-			if clientId then
+			if clientId and universe.isConnectedClient(clientId) then
 				if universe.clientWorld(clientId) ~= request.predWorldId then
 					local warpAction = ("%s=%d.%d"):format(request.predWorldId, math.floor(request.position[1]), math.floor(request.position[2]))
 					sb.logInfo(warpAction)
@@ -20,7 +20,7 @@ function init()
 				end
 				return universe.sendUniverseMessage(clientId, "sbqPreyWarpRequest", request)
 			else
-				if playerRequests[request.preyUUID] then
+				if playerRequests[request.preyUUID] and not playerRequests[request.preyUUID].promise:finished() then
 					-- fail the existing request for this prey
 					playerRequests[request.preyUUID].keeper:fail("newRequest")
 				end
@@ -52,14 +52,15 @@ function acceptConnection(clientId)
 		if universe.clientWorld(clientId) ~= playerRequest.request.predWorldId then
 			universe.warpClient(clientId, playerRequest.request.predWorldId)
 		end
-		playerRequest.keeper:chain(universe.sendUniverseMessage(clientId, "sbqPlayerPreyWarpRequest", request))
+		playerRequest.keeper:chain(universe.sendUniverseMessage(clientId, "sbqPreyWarpRequest", playerRequest.request))
 	end
 end
 function doDisconnection(clientId)
 	local uniqueId = universe.uuidForClient(clientId)
+	clientIdMap[uniqueId] = nil
 	for k, v in pairs(playerRequests) do
-		if v.request.predUUID == uniqueId then
-			v.keeper:fail()
+		if (v.request.predUUID == uniqueId) and not v.promise:finished() then
+			v.keeper:fail("disconnection")
 			playerRequests[k] = nil
 		end
 	end

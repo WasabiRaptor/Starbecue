@@ -50,36 +50,7 @@ function init()
 				-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
 				if (newOccupant.serverUUID == universe.serverUuid()) or (newOccupant.worldId == player.ownShipWorldId()) or newOccupant.npcArgs.npcParam.wasPlayer then
 					local function sendRequest()
-						local request = {
-							preyWorldId = newOccupant.worldId,
-							preyUUID = newOccupant.npcArgs.npcParam.scriptConfig.uniqueId,
-							preyWasPlayer = newOccupant.npcArgs.npcParam.wasPlayer,
-
-							predUUID = entity.uniqueId(),
-							predWorldId = player.worldId(),
-							predName = player.name(),
-							predSpecies = player.species(),
-
-							position = entity.position(),
-						}
-						sbq.addRPC(
-							universe.sendServerUniverseMessage("sbqPreyWarpRequest", request),
-							function (response)
-								if response then
-									if response.npcArgs then
-										newOccupant.npcArgs = response.npcArgs
-										newOccupant.temp = false
-										newOccupant.trySpawn = true
-										newOccupant:release()
-									elseif response.playerId then
-										newOccupant:remove("entityFound")
-										newOccupant:insert(response.playerId, true)
-									end
-								end
-							end, function()
-								newOccupant:release(true)
-							end
-						)
+						newOccupant:sendPreyWarpRequest()
 					end
 					if (player.worldId() == newOccupant.worldId) then
 						sbq.addRPC(world.sendEntityMessage(newOccupant.npcArgs.npcParam.scriptConfig.uniqueId, "sbqGetEntityId"), function(found)
@@ -401,13 +372,13 @@ end
 
 function uninit()
 	old.uninit()
+	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
 	sbq.uninit(status.resourcePositive("health") and "uninit" or "died")
 	storage = storage or {}
 	storage.sbqSettings = sbq.settings:save()
 	storage.sbqUpgrades = sbq.upgrades:save()
 	player.setProperty("sbqSettingsStorage", storage.sbqSettings)
 	player.setProperty("sbqUpgradesStorage", storage.sbqUpgrades)
-	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
 	player.setProperty("sbqCapturedOccupants", storage.sbqCapturedOccupants)
 end
 
@@ -488,20 +459,6 @@ end
 
 -- non functional
 function teleportOut()
-	-- sb.logInfo("b")
-	-- local occupantData = status.statusProperty("sbqOccupantStorage")
-	-- if occupantData then
-	-- 	occupantData = root.loadVersionedJson(occupantData, "sbqOccupantStorage")
-	-- end
-	-- if occupantData and not (occupantData.playerPred or occupantData.crewPred) then
-	-- 	status.setStatusProperty("sbqOccupantStorage", nil)
-	-- 	status.clearPersistentEffects("sbqMissingPred")
-	-- end
-	-- for i, occupant in ipairs(sbq.Occupants.list) do
-	-- 	if world.entityType(occupant.entityId) ~= "player" then
-	-- 		occupant:remove("teleportOut")
-	-- 	end
-	-- end
 end
 
 -- non functional

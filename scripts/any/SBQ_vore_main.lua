@@ -119,10 +119,10 @@ function sbq.uninit(reason)
 		sbq.SpeciesScript:uninit(reason)
 		sbq.SpeciesScript.active = false
 	end
-	if reason == "died" then
+	if reason ~= "refresh" then
 		status.setStatusProperty("sbqOccupantStorage", nil)
 		for i, occupant in ipairs(sbq.Occupants.list) do
-			occupant:remove("died")
+			occupant:remove(reason)
 		end
 	end
 end
@@ -272,9 +272,9 @@ function sbq.receiveOccupant(newOccupant, force, ...)
 	if not sbq.SpeciesScript.active then return {false, "inactive"} end
 	return {sbq.SpeciesScript:receiveOccupant(newOccupant, force, ...)}
 end
-function sbq.captureOccupant(eid)
+function sbq.captureOccupant(...)
 	if not sbq.SpeciesScript.active then return {false, "inactive"} end
-	return {sbq.SpeciesScript:captureOccupant(eid)}
+	return {sbq.SpeciesScript:captureOccupant(...)}
 end
 function sbq.releaseCapturedOccupant(uuid)
 	if not sbq.SpeciesScript.active then return {false, "inactive"} end
@@ -328,9 +328,9 @@ function sbq._SpeciesScript:receiveOccupant(newOccupant, force, ...)
 	if not self.state then return false, "missingState" end
 	return self.state:receiveOccupant(newOccupant, force, ...)
 end
-function sbq._SpeciesScript:captureOccupant(eid)
+function sbq._SpeciesScript:captureOccupant(...)
 	if not self.state then return false, "missingState" end
-	return self.state:captureOccupant(eid)
+	return self.state:captureOccupant(...)
 end
 function sbq._SpeciesScript:releaseCapturedOccupant(uuid)
 	if not self.state then return false, "missingState" end
@@ -471,10 +471,11 @@ function sbq._State:receiveOccupant(newOccupant, force)
 	end
 	return success, reason
 end
-function sbq._State:captureOccupant(id, ...)
+function sbq._State:captureOccupant(id, tempCapture, ...)
+	sbq.logInfo(("Capture %s %s"):format(id, tempCapture))
 	local occupant = sbq.Occupants.entityId[tostring(id)]
 	if not occupant then return false, "missingOccupant" end
-	return occupant:capture(...)
+	return occupant:capture(tempCapture, ...)
 end
 function sbq._State:releaseCapturedOccupant(uuid)
 	for i = #sbq.Occupants.captured, 1, -1 do
@@ -1765,6 +1766,7 @@ function sbq._Occupant:remove(reason)
 	end
 	sbq.Occupants.queueHudRefresh = true
 	if not sbq.Occupants.checkActiveOccupants() then sbq.SpeciesScript:queueAction("lockDownClear", self.entityId) end
+	self.entity = nil -- ensure the userdata will destruct when occupant is removed
 end
 
 function sbq.Occupants.update(dt)
@@ -2480,6 +2482,7 @@ function sbq._Occupant:capture(tempCapture)
 		table.insert(sbq.Occupants.captured, newCapturedOccupant)
 		table.insert(self:getLocation().occupancy.captured, newCapturedOccupant)
 		self:remove("captured")
+		newCapturedOccupant:sendPreyWarpRequest()
 		return true
 	end
 
@@ -2523,8 +2526,8 @@ function sbq._Occupant:capture(tempCapture)
 			setmetatable(newCapturedOccupant, _CapturedOccupant)
 			table.insert(sbq.Occupants.captured, newCapturedOccupant)
 			table.insert(self:getLocation().occupancy.captured, newCapturedOccupant)
-			self:remove("captured")
 			self:sendEntityMessage("sbqCaptured", entity.id(), sbq.entityName(entity.id()))
+			self:remove("captured")
 		end
 	end)
 	return true
@@ -2757,6 +2760,43 @@ function _CapturedOccupant:insert(entityId, force)
 	},force)
 end
 
+function _CapturedOccupant:sendPreyWarpRequest()
+	local request = {
+		preyWorldId = self.worldId,
+		preyUUID = self.npcArgs.npcParam.scriptConfig.uniqueId,
+		preyWasPlayer = self.npcArgs.npcParam.wasPlayer,
+
+		predUUID = entity.uniqueId(),
+		predWorldId = sbq.worldId(),
+		predName = sbq.entityName(entity.id()),
+		predSpecies = sbq.species(),
+
+		position = entity.position(),
+	}
+	local function callback(response)
+		if response then
+			if response.npcArgs then
+				self.npcArgs = response.npcArgs
+				self.temp = false
+				self.trySpawn = true
+				self:release()
+			elseif response.playerId then
+				self:remove("entityFound")
+				self:insert(response.playerId, true)
+			end
+		end
+	end
+	local function failCallback(reason)
+		sbq.logInfo(("Prey Request Failed: %s"):format(reason))
+		self:release(true)
+	end
+	if world.isClient() then
+		sbq.addRPC(universe.sendServerUniverseMessage("sbqPreyWarpRequest", request), callback, failCallback)
+	else
+		sbq.addRPC(world.callScriptContext("starbecue", "universe.sendOwnUniverseMessage", "sbqPreyWarpRequest", request), callback, failCallback)
+	end
+end
+
 
 function _CapturedOccupant:infuseParameters(slot)
 	local identity = self.npcArgs.npcParam.identity
@@ -2782,6 +2822,7 @@ function _CapturedOccupant:infuseParameters(slot)
 		size = self.size
 	}, infuseSettings
 end
+
 function sbq._Occupant:infuseParameters(slot)
 	local identity = self.entity:humanoidIdentity()
 	if not identity then return end

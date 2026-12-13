@@ -441,6 +441,7 @@ function sbq.sayDialogue(string, tags, imagePortrait, emote, appendName)
 		end
 		if string:find("<dontSpeak>") then return end
 
+		-- had error here in replaceTags when player disconnected
 		string = sb.replaceTags(string, tags or {})
 		if string == "" then return end
 

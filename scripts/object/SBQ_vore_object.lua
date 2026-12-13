@@ -110,10 +110,10 @@ function update(dt)
 end
 
 function uninit()
+	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
 	sbq.uninit((object.health() > 0) and "uninit" or "died")
 	storage.sbqSettings = sbq.settings:save()
 	storage.sbqUpgrades = sbq.upgrades:save()
-	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
 end
 
 function die()

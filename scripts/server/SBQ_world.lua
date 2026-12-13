@@ -26,6 +26,7 @@ end
 function removeClient(clientId, reason)
 	local uuid = universe.uuidForClient(clientId)
 	local entityMethods = world.entity(world.loadUniqueEntity(uuid))
+	if not entityMethods then return end
 	local occupantStorage = entityMethods:statusProperty("sbqOccupantStorage")
 	local occupants = entityMethods:statusProperty("sbqOccupants")
 	if reason == "" then -- disconnected

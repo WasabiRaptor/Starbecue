@@ -9,7 +9,7 @@ function init()
     end)
 
     message.setHandler("sbqPreyWarpRequest", function(_,_, request)
-        if warpRequests[request.preyUUID] then
+        if warpRequests[request.preyUUID] and not warpRequests[request.preyUUID].promise:finished() then
             warpRequests[request.preyUUID].keeper:fail("newRequest")
         end
         local rpcPromise = sb.makePromise()
