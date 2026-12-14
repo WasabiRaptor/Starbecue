@@ -472,7 +472,6 @@ function sbq._State:receiveOccupant(newOccupant, force)
 	return success, reason
 end
 function sbq._State:captureOccupant(id, tempCapture, ...)
-	sbq.logInfo(("Capture %s %s"):format(id, tempCapture))
 	local occupant = sbq.Occupants.entityId[tostring(id)]
 	if not occupant then return false, "missingOccupant" end
 	return occupant:capture(tempCapture, ...)
@@ -2461,16 +2460,16 @@ function sbq._Occupant:getLoungeIndex()
 end
 
 function sbq._Occupant:logInfo(json)
-	sbq.logInfo(("[%s][%s]%s"):format(self.seat, world.entityName(self.entityId), json))
+	sbq.logInfo(("[%s][%s]%s"):format(self.seat, self.entity:name(), json))
 end
 function sbq._Occupant:logError(json)
-	sbq.logError(("[%s][%s]%s"):format(self.seat, world.entityName(self.entityId), json))
+	sbq.logError(("[%s][%s]%s"):format(self.seat, self.entity:name(), json))
 end
 function sbq._Occupant:debugLogInfo(json)
-	sbq.debugLogInfo(("[%s][%s]%s"):format(self.seat, world.entityName(self.entityId), json))
+	sbq.debugLogInfo(("[%s][%s]%s"):format(self.seat, self.entity:name(), json))
 end
 function sbq._Occupant:debugLogError(json)
-	sbq.debugLogError(("[%s][%s]%s"):format(self.seat, world.entityName(self.entityId), json))
+	sbq.debugLogError(("[%s][%s]%s"):format(self.seat, self.entity:name(), json))
 end
 
 function sbq._Occupant:capture(tempCapture)
@@ -2529,7 +2528,7 @@ function sbq._Occupant:capture(tempCapture)
 			table.insert(self:getLocation().occupancy.captured, newCapturedOccupant)
 			self:remove("captured")
 		elseif response.reason then
-			self.debugLogInfo(("Capture request denied: %s"):format(response.reason))
+			self:debugLogInfo(("Capture request denied: %s"):format(response.reason))
 		end
 	end)
 	return true
