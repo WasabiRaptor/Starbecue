@@ -2529,6 +2529,9 @@ function sbq._Occupant:capture(tempCapture)
 			self:remove("captured")
 		elseif response.reason then
 			self:debugLogInfo(("Capture request denied: %s"):format(response.reason))
+			if interface and response.reason == "noSteal" then
+				interface.queueMessage(sbq.getString(":captureNoSteal"))
+			end
 		end
 	end)
 	return true
