@@ -130,6 +130,11 @@ function init()
 	end)
 
 	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
+		if status.statPositive("sbqIsPrey") and sbq.loungingIn() then
+			return {
+				reason = "alreadyPrey"
+			}
+		end
 		tenant.backup()
 		if storage.respawner and entity.uniqueId() then
 			local entityId = world.loadUniqueEntity(storage.respawner)

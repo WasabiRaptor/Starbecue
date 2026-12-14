@@ -342,6 +342,12 @@ function init()
 
 	end)
 	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
+		if status.statPositive("sbqIsPrey") and sbq.loungingIn() then
+			return {
+				reason = "alreadyPrey"
+			}
+		end
+
 		if request.predWorldId == player.worldId() then
 			player.playCinematic()
 		end

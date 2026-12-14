@@ -12,13 +12,17 @@ function init()
         if warpRequests[request.preyUUID] and not warpRequests[request.preyUUID].promise:finished() then
             warpRequests[request.preyUUID].keeper:fail("newRequest")
         end
+        local res = universe.sendMainWorldMessage("sbqPreyWarpRequest", request):result()
+        if red and res.reason then
+            return res
+        end
+
         local rpcPromise = sb.makePromise()
         warpRequests[request.preyUUID] = {
             promise = rpcPromise[1],
             keeper = rpcPromise[2],
             request = request,
         }
-        universe.sendMainWorldMessage("sbqPreyWarpRequest", request)
 
         return rpcPromise[1]
     end)

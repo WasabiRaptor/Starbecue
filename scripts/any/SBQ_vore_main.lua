@@ -2783,11 +2783,14 @@ function _CapturedOccupant:sendPreyWarpRequest()
 			elseif response.playerId then
 				self:remove("entityFound")
 				self:insert(response.playerId, true)
+			elseif response.reason then
+				sbq.logInfo(("Prey request succeeded but was denied: %s"):format(reason))
+				self:remove("preyRequestDenied")
 			end
 		end
 	end
 	local function failCallback(reason)
-		sbq.logInfo(("Prey Request Failed: %s"):format(reason))
+		sbq.logInfo(("Prey request failed: %s"):format(reason))
 		self:release(true)
 	end
 	if world.isClient() then
