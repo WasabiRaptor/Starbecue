@@ -105,7 +105,9 @@ function init()
 	message.setHandler("sbqHideDeathParticles", function()
 		npc.setDeathParticleBurst()
 	end)
-	message.setHandler("sbqCaptured", function (_,_, id, name)
+	message.setHandler("sbqCapture", function (_,_, id, name)
+		if not sbq.settings:get("allowStealing") then return {reason = "noSteal"} end
+
 		tenant.backup()
 		if storage.respawner and entity.uniqueId() then
 			local entityId = world.loadUniqueEntity(storage.respawner)
@@ -115,6 +117,29 @@ function init()
 		end
 
 		tenant.despawn(false)
+
+		local npcArgs = {
+			npcType = npc.npcType(),
+			npcLevel = npc.level(),
+			npcSeed = npc.seed(),
+			npcSpecies = sbq.species(),
+			npcParam = {
+				identity = npc.humanoidIdentity(),
+				humanoidParameters = npc.getHumanoidParameters(),
+				scriptConfig = {
+					uniqueId = entity.uniqueId(),
+					initialStorage = preservedStorage(),
+				},
+				statusControllerSettings = {
+					statusProperties = {
+						sbqPronouns = status.statusProperty("sbqPronouns"),
+					},
+				},
+			},
+		}
+		return {
+			npcArgs = npcArgs
+		}
 	end)
 	message.setHandler("sbqRefreshLocationData", function(_, _, id, locationData, newOccupantData)
 		occupantData = newOccupantData
@@ -130,6 +155,7 @@ function init()
 	end)
 
 	message.setHandler("sbqPreyWarpRequest", function(_,_, request)
+		if not sbq.settings:get("allowStealing") then return {reason = "noSteal"} end
 		if status.statPositive("sbqIsPrey") and sbq.loungingIn() then
 			return {
 				reason = "alreadyPrey"

@@ -20,6 +20,8 @@ function init()
 			_ENV[k]:setItem(v)
 		end
 		_ENV.customizeNPC:setVisible(world.getNpcScriptParameter(sbq.entityId(), "sbqIsCustomizable") or false)
+		_ENV.miscOtherLayout:clearChildren()
+		_ENV.miscOtherLayout:addChild({ type = "sbqSetting", setting = "allowStealing", makeLabel = true })
 	elseif entityType == "object" then
 		_ENV.npcCosmeticSlots:setVisible(false)
 		_ENV.stripping:setVisible(world.getObjectParameter(sbq.entityId(), "hasCosmeticSlots") or false)
@@ -27,9 +29,9 @@ function init()
 	elseif entityType == "player" then
 		_ENV.npcCosmeticSlots:setVisible(false)
 		_ENV.upgradeInputPanel:setVisible(false)
-		_ENV.miscOtherPlayerLayout:clearChildren()
-		_ENV.miscOtherPlayerLayout:addChild({ type = "sbqSetting", setting = "scrollText", makeLabel = true })
-		_ENV.miscOtherPlayerLayout:addChild({ type = "sbqSetting", setting = "customFont", makeLabel = true })
+		_ENV.miscOtherLayout:clearChildren()
+		_ENV.miscOtherLayout:addChild({ type = "sbqSetting", setting = "scrollText", makeLabel = true })
+		_ENV.miscOtherLayout:addChild({ type = "sbqSetting", setting = "customFont", makeLabel = true })
 	end
 	local source = sbq.entityId()
 	entityUserData = world.entity(source)

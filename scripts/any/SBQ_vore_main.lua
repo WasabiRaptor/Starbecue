@@ -2486,8 +2486,9 @@ function sbq._Occupant:capture(tempCapture)
 		return true
 	end
 
-	sbq.addRPC(self:sendEntityMessage("sbqGetCard"), function(card)
-		if card then
+	sbq.addRPC(self:sendEntityMessage("sbqCapture", entity.uniqueId(), sbq.entityName(entity.id())), function(response)
+		if not response then return end
+		if response.npcArgs then
 			local humanoidConfig = self.entity:humanoidConfig()
 			local newCapturedOccupant = {
 				captureId = sb.makeUuid(),
@@ -2496,12 +2497,12 @@ function sbq._Occupant:capture(tempCapture)
 
 				settings = sbq._Settings.new(
 					{},
-					card.parameters.npcArgs.npcParam.scriptConfig.initialStorage.sbqSettings,
-					card.parameters.npcArgs.npcParam.wasPlayer and "player" or "npc",
+					response.npcArgs.npcParam.scriptConfig.initialStorage.sbqSettings,
+					response.npcArgs.npcParam.wasPlayer and "player" or "npc",
 					true
 				),
 
-				npcArgs = card.parameters.npcArgs,
+				npcArgs = response.npcArgs,
 				humanoidConfig = {
 					bodyFullbright = humanoidConfig.bodyFullbright
 				},
@@ -2526,8 +2527,9 @@ function sbq._Occupant:capture(tempCapture)
 			setmetatable(newCapturedOccupant, _CapturedOccupant)
 			table.insert(sbq.Occupants.captured, newCapturedOccupant)
 			table.insert(self:getLocation().occupancy.captured, newCapturedOccupant)
-			self:sendEntityMessage("sbqCaptured", entity.id(), sbq.entityName(entity.id()))
 			self:remove("captured")
+		elseif response.reason then
+			self.debugLogInfo(("Capture request denied: %s"):format(response.reason))
 		end
 	end)
 	return true
