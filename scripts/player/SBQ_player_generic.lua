@@ -378,8 +378,9 @@ end
 
 function uninit()
 	old.uninit()
-	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants()
-	sbq.uninit(status.resourcePositive("health") and "uninit" or "died")
+	local reason = status.resourcePositive("health") and "uninit" or "died"
+	storage.sbqCapturedOccupants = sbq.storeCapturedOccupants(reason)
+	sbq.uninit(reason)
 	storage = storage or {}
 	storage.sbqSettings = sbq.settings:save()
 	storage.sbqUpgrades = sbq.upgrades:save()

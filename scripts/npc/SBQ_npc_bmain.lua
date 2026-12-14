@@ -173,7 +173,7 @@ function init()
 
 		local ps = preservedStorage()
 		if sbq.storeCapturedOccupants then
-			ps.sbqCapturedOccupants = sbq.storeCapturedOccupants()
+			ps.sbqCapturedOccupants = sbq.storeCapturedOccupants("preyWarpRequest")
 			for _, occupant in ipairs(ps.sbqCapturedOccupants or {}) do
 				if occupant.content.temp then
 					local response = world.sendEntityMessage(occupant.content.npcArgs.npcParam.scriptConfig.uniqueId, "sbqPreyWarpRequest", request):result()

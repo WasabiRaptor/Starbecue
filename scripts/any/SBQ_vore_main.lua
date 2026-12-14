@@ -2855,7 +2855,7 @@ function sbq._Occupant:infuseParameters(slot)
 	}, infuseSettings
 end
 
-function sbq.storeCapturedOccupants()
+function sbq.storeCapturedOccupants(reason)
 	local capturedOccupants = jarray()
 	for _, tempCaptured in ipairs(sbq.Occupants.list) do
 		local saved = tempCaptured:save()
