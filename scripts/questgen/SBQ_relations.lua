@@ -41,26 +41,6 @@ QuestRelations.sbq_speciesOriginal = defineQueryRelation("sbq_speciesOriginal", 
 	default = Relation.some
 }
 
--- Validate the species given as the first parameter to see if they are installed
--- If they are, the second parameter will be populated with the species
--- I did this because the NPC generator may randomly get the species before the validator and try to generate a species that doesn't exist
--- By giving the NPC generator the second parameter, we can ensure that the species exists before it can try to use it
-QuestRelations.sbq_speciesValidate = defineQueryRelation("sbq_speciesValidate", true) {
-	-- See if the passed value is a valid species
-	[case(1, NonNil, Nil)] = function(self, species)
-		local validSpecies = root.speciesConfig(species) ~= nil
-		if xor(self.negated, validSpecies) then
-			return { { species, species } }
-		end
-		return Relation.empty
-	end,
-
-	-- I tried to return a list of options, but it seems SB will never actually choose one.
-	-- There's something about the PoolRelations that lets them actually choose one of the options.
-
-	default = Relation.some
-}
-
 -- Check if the NPC is an OC
 -- Static, so it can only be used as a precondition, as quests aren't expected to be able to change this
 QuestRelations.sbq_isOC = defineQueryRelation("sbq_isOC", true) {

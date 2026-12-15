@@ -396,6 +396,7 @@ assets.add("/interface/scripted/sbq/colonyDeed/catalogue.config", sb.printJson(t
 assets.add("/npcs/sbqHub/sbqHubRandomNpcList.config", sb.printJson(hubNPCList))
 assets.add("/npcs/sbqHub/sbqHubMicroNpcList.config", sb.printJson(hubMicroNPCList))
 assets.add("/sbqTFAny.config", sb.printJson(speciesTFAny))
+assets.add("/quests/generated/pools/sbq_speciesany.config", sb.printJson({{0,speciesTFAny}}))
 assets.add("/recipes/sbqShop/auriShopRecipes.config.patch", sb.printJson(potionRecipesPatch))
 
 local occupantSlotCap = assets.json("/sbq.config:occupantSlotCap")
