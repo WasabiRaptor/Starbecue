@@ -119,7 +119,7 @@ end
 
 function sbq.isValidTenantCard(item)
 	if (item.parameters or {}).npcArgs ~= nil then
-		if not root.assetExists("/species/"..sbq.query(item, {"parameters", "npcArgs", "npcSpecies"})..".species") then return false end
+		if not root.speciesConfig(sbq.query(item, {"parameters", "npcArgs", "npcSpecies"})) then return false end
 		if sbq.query(item, {"parameters", "npcArgs", "npcParam", "wasPlayer"}) then return false end
 		local uuid = sbq.query(item, {"parameters", "npcArgs", "npcParam", "scriptConfig", "uniqueId"})
 		if uuid then

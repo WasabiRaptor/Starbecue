@@ -101,8 +101,11 @@ end
 
 function setupReplaceColors(config, parameters, identity)
 	if not identity then return end
-	if not root.assetExists("/species/"..identity.species..".species")
     local speciesFile = root.speciesConfig(identity.species or "")
+	if speciesFile and speciesFile.useImagePathSpecies then
+		speciesFile = root.speciesConfig(identity.imagePath or identity.species or "")
+	end
+	if not speciesFile then return end
 	if not speciesFile.baseColorPalette then return end
 	local identityTags = {
 

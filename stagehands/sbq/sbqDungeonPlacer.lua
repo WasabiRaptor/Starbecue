@@ -47,7 +47,7 @@ function checkRequirements(data)
     end
 	if data.checkSpecies then
 		for i, species in ipairs(data.checkSpecies) do
-			if not root.assetExists("/species/"..species..".species") then return end
+			if not root.speciesConfig(species) then return end
 		end
 	end
 	if data.checkAssets then

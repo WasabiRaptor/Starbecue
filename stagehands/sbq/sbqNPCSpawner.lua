@@ -27,7 +27,7 @@ function update()
 				end
 			end
 			local i = math.random(#data)
-			local speciesConfig = root.assetExists("/species/"..data[i].species..".species")
+			local speciesConfig = root.speciesConfig(data[i].species)
 			local npcConfig = root.npcConfig(data[i].type)
 			local uuid = sbq.query(npcConfig, { "scriptConfig", "uniqueId" })
 			if (not speciesConfig)
@@ -52,7 +52,7 @@ function update()
 
 		local species = data.species or config.getParameter("species")
 		if type(species) == "string" then
-			if root.assetExists("/species/"..species..".species") then
+			if root.speciesConfig(species) then
 				world.spawnNpc(position, species, data.type or config.getParameter("type"),
 					data.level or config.getParameter("level") or world.threatLevel(),
 					data.seed or config.getParameter("seed"),
@@ -72,7 +72,7 @@ function checkRequirements(data)
 	end
 	if data.checkSpecies then
 		for i, species in ipairs(data.checkSpecies) do
-			if not root.assetExists("/species/"..species..".species") then return end
+			if not root.speciesConfig(species) then return end
 		end
 	end
 	if data.checkAssets then

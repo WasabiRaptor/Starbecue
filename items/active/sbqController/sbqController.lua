@@ -118,7 +118,7 @@ function sbq.clickAction(fireMode)
 	})
 
 	world.sendEntityMessage(player.id(), "sbqQueueAction", "rpActionReset")
-	local bounds = mcontroller.collisionBoundBox() or rect.withSize(mcontroller.position(), {0,0})
+	local bounds = mcontroller.collisionBoundBox()
 	local paddedbounds = rect.pad(bounds, sbq.config.actionRange * mcontroller.scale())
 	local result
 	for i, targetId in ipairs(entityaimed) do
