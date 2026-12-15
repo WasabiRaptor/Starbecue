@@ -1,4 +1,3 @@
-local speciesFile
 local strings
 sbq = {}
 function build(directory, config, parameters, level, seed)
@@ -7,8 +6,8 @@ function build(directory, config, parameters, level, seed)
 	sbq.config = root.assetJson("/sbq.config")
 
 	if config.species then
-		speciesFile = root.speciesConfig(config.species)
-		if speciesFile then
+		local success, speciesFile = pcall(root.speciesConfig, config.species)
+		if success and speciesFile then
 			config.shortdescription = sb.replaceTags(speciesFile.hybridPotionShortDesc or strings.speciesHybridPotionName, {species = speciesFile.charCreationTooltip.title, duration = tostring(config.duration)})
 			config.description = sb.replaceTags(speciesFile.hybridPotionDesc or strings.speciesHybridPotionDesc, {species = speciesFile.charCreationTooltip.title, duration = tostring(config.duration)})
 			config.inventoryIcon = (speciesFile.potionImagePath or "") .. "potion.png"

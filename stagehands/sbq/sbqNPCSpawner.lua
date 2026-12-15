@@ -27,10 +27,10 @@ function update()
 				end
 			end
 			local i = math.random(#data)
-			local speciesConfig = root.speciesConfig(data[i].species)
+			local success, speciesConfig = pcall(root.speciesConfig, data[i].species)
 			local npcConfig = root.npcConfig(data[i].type)
 			local uuid = sbq.query(npcConfig, { "scriptConfig", "uniqueId" })
-			if (not speciesConfig)
+			if (not (success and speciesConfig))
 				or (not npcConfig)
 				or (data[i].spawnOnce and world.getProperty(data[i].species .. data[i].type .. "Spawned"))
 				or (uuid and world.findUniqueEntity(uuid):result())

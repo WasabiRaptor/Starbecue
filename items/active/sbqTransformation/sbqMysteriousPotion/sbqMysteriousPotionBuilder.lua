@@ -1,4 +1,3 @@
-local speciesFile
 local strings
 sbq = {}
 function build(directory, config, parameters, level, seed)
@@ -24,8 +23,8 @@ function build(directory, config, parameters, level, seed)
 				config.shortdescription = strings.mysteryPotionName
 				config.description = strings.mysteryPotionDesc
 			else
-				speciesFile = root.speciesConfig(config.identity.species)
-				if speciesFile then
+				local success, speciesFile = pcall(root.speciesConfig, config.identity.species)
+				if success and speciesFile then
 					if speciesFile.sbqCompatible == false then
 						config.shortdescription = sb.replaceTags(strings.invalidPotionName, { species = speciesFile.charCreationTooltip.title, duration = tostring(config.duration) })
 						config.description = sb.replaceTags(strings.invalidPotionDesc, {species = speciesFile.charCreationTooltip.title, duration = tostring(config.duration)})
