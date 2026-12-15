@@ -5,7 +5,7 @@ function doSBQTargetAction(args, board)
 end
 function entityInSBQActionRange(args, board)
 	if (args.entity == nil) or (not world.entityExists(args.entity)) then return false end
-	local bounds = mcontroller.collisionBoundBox()
+	local bounds = mcontroller.collisionBoundBox() or rect.withSize(mcontroller.position(), {0,0})
 	local paddedbounds = rect.pad(bounds, sbq.config.actionRange * mcontroller.scale())
 	local targetBounds = world.entity(args.entity):collisionBoundBox()
 	if bounds and targetBounds and (rect.intersects(bounds, targetBounds) or ((entity.entityInSight(args.entity)) and (rect.intersects(paddedbounds, targetBounds)))) then

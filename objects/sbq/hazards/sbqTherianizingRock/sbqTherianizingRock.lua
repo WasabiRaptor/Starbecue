@@ -4,7 +4,7 @@ local lifetime = 1
 function init()
     for _, v in ipairs(config.getParameter("identities")) do
         if v.species then
-            if root.speciesConfig(v.species) then
+            if root.assetExists("/species/"..v.species..".species") then
                 table.insert(identities, v)
             end
         else

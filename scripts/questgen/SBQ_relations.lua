@@ -48,7 +48,7 @@ QuestRelations.sbq_speciesOriginal = defineQueryRelation("sbq_speciesOriginal", 
 QuestRelations.sbq_speciesValidate = defineQueryRelation("sbq_speciesValidate", true) {
 	-- See if the passed value is a valid species
 	[case(1, NonNil, Nil)] = function(self, species)
-		local validSpecies = root.speciesConfig(species) ~= nil
+		local validSpecies = root.assetExists("/species/"..species..".species") ~= nil
 		if xor(self.negated, validSpecies) then
 			return { { species, species } }
 		end

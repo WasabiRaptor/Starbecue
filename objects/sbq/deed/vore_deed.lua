@@ -170,10 +170,10 @@ function chooseTenants(seed, tags)
 				if tenant.spawn == "npc" then
 					if type(tenant.species ) == "table" then
 						for _, species in ipairs(tenant.species) do
-							if not root.speciesConfig(species) then return end
+							if not root.assetExists("/species/"..species..".species") then return end
 						end
 					else
-						if not root.speciesConfig(tenant.species) then return end
+						if not root.assetExists("/species/"..tenant.species..".species") then return end
 					end
 				end
 			end
@@ -185,7 +185,7 @@ function chooseTenants(seed, tags)
 		end
 		if data.checkSpecies then
 			for i, species in ipairs(data.checkSpecies) do
-				if not root.speciesConfig(species) then return end
+				if not root.assetExists("/species/"..species..".species") then return end
 			end
 		end
 		if data.checkAssets then
