@@ -27,12 +27,9 @@ function update()
 				end
 			end
 			local i = math.random(#data)
-			local success, speciesConfig = pcall(root.speciesConfig, data[i].species)
 			local npcConfig = root.npcConfig(data[i].type)
 			local uuid = sbq.query(npcConfig, { "scriptConfig", "uniqueId" })
-			if (not (success and speciesConfig))
-				or (not npcConfig)
-				or (data[i].spawnOnce and world.getProperty(data[i].species .. data[i].type .. "Spawned"))
+			if (data[i].spawnOnce and world.getProperty(data[i].species .. data[i].type .. "Spawned"))
 				or (uuid and world.findUniqueEntity(uuid):result())
 				or (not checkRequirements(data[i].checkRequirements or {}))
 			then
@@ -52,13 +49,13 @@ function update()
 
 		local species = data.species or config.getParameter("species")
 		if type(species) == "string" then
-			if root.speciesConfig(species) then
-				world.spawnNpc(position, species, data.type or config.getParameter("type"),
-					data.level or config.getParameter("level") or world.threatLevel(),
-					data.seed or config.getParameter("seed"),
-					sb.jsonMerge(config.getParameter("overrides") or {}, data.overrides or {}))
-				world.setProperty(species .. (data.type or config.getParameter("type")) .. "Spawned", true)
-			end
+			world.spawnNpc(
+				position, species, data.type or config.getParameter("type"),
+				data.level or config.getParameter("level") or world.threatLevel(),
+				data.seed or config.getParameter("seed"),
+				sb.jsonMerge(config.getParameter("overrides") or {}, data.overrides or {})
+			)
+			world.setProperty(species .. (data.type or config.getParameter("type")) .. "Spawned", true)
 		end
 		stagehand.die()
 	end
@@ -68,11 +65,6 @@ function checkRequirements(data)
 	if data.checkItems then
 		for i, item in ipairs(data.checkItems) do
 			if not root.itemConfig(item) then return end
-		end
-	end
-	if data.checkSpecies then
-		for i, species in ipairs(data.checkSpecies) do
-			if not root.speciesConfig(species) then return end
 		end
 	end
 	if data.checkAssets then

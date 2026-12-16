@@ -69,10 +69,9 @@ function init()
 	indicator = widget.bindCanvas("indicator")
 
 	message.setHandler("sbqRefreshLocationData", function(_, _, id, locationData, newOccupantData)
+		if not id then pane.dismiss() end
 		if id ~= pane.sourceEntity() then pane.dismiss() end
 		world.sendEntityMessage(player.id(), "sbqSetCurrentLocationData", id, locationData, newOccupantData)
-		player.setProperty("sbqPredPortrait", world.entityPortrait(id, "full"))
-		player.setProperty("sbqPredWarpAttempted", 0)
 		processLocationData(locationData, newOccupantData)
 		return true
 	end)

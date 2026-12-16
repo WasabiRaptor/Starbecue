@@ -10,10 +10,12 @@ local drawable
 function init()
 	local backingCanvas = widget.bindCanvas(_ENV.frame.backingWidget .. ".canvas")
 	backingCanvas:clear()
-	player.setProperty("sbqPredHudOpen", true)
 
 	message.setHandler("sbqDismissPredHud", function(_, _)
 		pane.dismiss()
+	end)
+	message.setHandler("sbqPredHudOpen", function(_, _)
+		return true
 	end)
 	message.setHandler("sbqRefreshHudOccupants", function(_, _, occupants, captured, settingsData)
 		sbq.Occupants.list = occupants
@@ -95,7 +97,6 @@ function update()
 end
 
 function uninit()
-	player.setProperty("sbqPredHudOpen", false)
 end
 
 local blankTemplate = root.assetJson("/interface/scripted/sbq/predatorHud/blankSlot.config")

@@ -16,7 +16,6 @@ local occupantData
 local sbqCommands = {}
 function init()
 	old.init()
-	player.setProperty("sbqPredHudOpen", false)
 	storage = storage or {}
 	storage.sbqSettings = storage.sbqSettings or player.getProperty("sbqSettingsStorage")
 	storage.sbqUpgrades = storage.sbqUpgrades or player.getProperty("sbqUpgradesStorage")
@@ -173,15 +172,14 @@ function init()
 	end)
 
 	message.setHandler("sbqRefreshLocationData", function(_, _, id, locationData, newOccupantData)
+		occupantData = newOccupantData
 		world.sendEntityMessage(player.id(), "sbqQuestRefreshLocation", id, locationData, newOccupantData)
 		sbq.setCurrentLocationData(id, locationData, newOccupantData)
-		player.setProperty("sbqPredPortrait", world.entityPortrait(id, "full"))
-		player.setProperty("sbqPredWarpAttempted", 0)
-		occupantData = newOccupantData
 		if interface.sendMessage("sbqRefreshLocationData", id, locationData, newOccupantData):result() then return end
+		if not id then return end
 		player.interact("ScriptPane", {
 			baseConfig = "/interface/scripted/sbq/preyHud/preyHud.config",
-			gui = player.getProperty("sbqPredHudOpen") and { panefeature = { offset = { -104, 0 } } } or {},
+			gui = interface.sendMessage("sbqPredHudOpen"):result() and { panefeature = { offset = { -104, 0 } } } or {},
 			locationData = locationData,
 			occupantData = occupantData
 		}, id)
