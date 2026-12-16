@@ -1,35 +1,39 @@
 require("/quests/scripts/generated/common.lua")
 
+local isInLocation = false
+local isInside = false
+local targetLocation 
 function onInit()
+  questGiverUuid = quest.parameters().questGiver.uniqueId
+  targetLocation = "belly" -- config.getParameter("voreLocation")
   objective("fetch"):setCompleteFn(function()
     return hasItems()
+  end)
+  message.setHandler("sbqQuestRefreshLocation", function(_,_, id, locationData, newOccupantData)
+    if newOccupantData and (newOccupantData.predUUID == questGiverUuid) then
+      isInside = true
+      isInLocation = targetLocation == newOccupantData.location
+    else
+      isInLocation = false
+      isInside = false
+    end
   end)
 end
 
 function onUpdate(dt)
-  -- Get quest giver's (pred's) entity id from their unique id
-  local questGiverEntityId -- = world.uniqueEntityId(quest.parameters().questGiver.uniqueId)
-  -- If quest giver can't be found, don't progress the quest
-  if not questGiverEntityId then return end
-
   -- Using objective completion as a sort of state machine
   if not objective("enter"):isComplete() then
-    if isPlayerInsideQuestGiver(questGiverEntityId) then
+    if isInLocation then
       onEnter()
     end
   -- The complete function above will take care of the fetch objective
   elseif not objective("exit"):isComplete() then
-    if not isPlayerInsideQuestGiver(questGiverEntityId) then
+    if not isInside then
       onExit()
     end
   end
 end
 
-function isPlayerInsideQuestGiver(questGiverEntityId)
-  -- Return if Player is inside the quest giver
-  --TODO Check specifically for the belly location
-  return player.loungingIn() == questGiverEntityId
-end
 
 function onEnter()
   if objective("enter"):isComplete() then return end

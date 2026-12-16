@@ -663,6 +663,9 @@ function sbq.settingsPageData(...)
 	return settingsPageData
 end
 
+function sbq.getSetting(...)
+	return sbq.settings:get(...)
+end
 sbq.settingChanged = {}
 
 

@@ -99,18 +99,6 @@ function init()
 		end
 	end)
 
-	message.setHandler("sbqReleased", function(_, _, data)
-		mcontroller.resetAnchorState()
-		sbq.resetLounging()
-		status.setStatusProperty("sbqProgressBar", 0)
-		status.setStatusProperty("sbqProgressBarColor", {})
-		seatToForce = nil
-		status.setStatusProperty("sbqOccupantStorage", nil)
-		sbq.checkStuck()
-		sbq.timer("stuckCheck", 0.5, sbq.checkStuck)
-		-- self.behavior = old.behavior
-	end)
-
 	message.setHandler("sbqForceSit", function(_, _, data)
 		local source, index = mcontroller.anchorState()
 		if (source == data.source) and (index == data.index) then return end
@@ -138,11 +126,22 @@ function update(dt)
 end
 
 function sbq.setCurrentLocationData(id, locationData, occupantData)
-	status.setStatusProperty("sbqOccupantStorage", root.makeCurrentVersionedJson("sbqOccupantStorage",occupantData))
-	status.clearPersistentEffects("sbqMissingPred")
-	sbq.currentLocationData = locationData
-	sbq.forceTimer("strugglingDialogue", 5)
-	sbq.checkComfortLevel()
+	if occupantData then
+		status.setStatusProperty("sbqOccupantStorage", root.makeCurrentVersionedJson("sbqOccupantStorage",occupantData))
+		status.clearPersistentEffects("sbqMissingPred")
+		sbq.currentLocationData = locationData
+		sbq.forceTimer("strugglingDialogue", 5)
+		sbq.checkComfortLevel()
+	else
+		seatToForce = nil
+		mcontroller.resetAnchorState()
+		sbq.resetLounging()
+		status.setStatusProperty("sbqProgressBar", 0)
+		status.setStatusProperty("sbqProgressBarColor", {})
+		status.setStatusProperty("sbqOccupantStorage", nil)
+		sbq.checkStuck()
+		sbq.timer("stuckCheck", 0.5, sbq.checkStuck)
+	end
 end
 
 function sbq.checkComfortLevel()

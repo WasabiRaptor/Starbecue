@@ -1,6 +1,16 @@
 
 assets.patch("/sbq.config", "/sbq_config_patch.lua")
 
+local sbqConfig = assets.json("/sbq.config")
+local voreTypeList = jarray()
+local infuseTypeList = jarray()
+for k, v in pairs(sbqConfig.voreTypeData) do
+	table.insert(voreTypeList,k)
+end
+for k, v in pairs(sbqConfig.infuseTypeData) do
+	table.insert(infuseTypeList,k)
+end
+
 local titleErrorString = ""
 local sbqStrings = assets.json("/sbqStrings.config")
 
@@ -396,7 +406,9 @@ assets.add("/interface/scripted/sbq/colonyDeed/catalogue.config", sb.printJson(t
 assets.add("/npcs/sbqHub/sbqHubRandomNpcList.config", sb.printJson(hubNPCList))
 assets.add("/npcs/sbqHub/sbqHubMicroNpcList.config", sb.printJson(hubMicroNPCList))
 assets.add("/sbqTFAny.config", sb.printJson(speciesTFAny))
-assets.add("/quests/generated/pools/sbq_speciesany.config", sb.printJson({{0,speciesTFAny}}))
+assets.add("/quests/generated/pools/sbq_speciesTFAny.config", sb.printJson({{0,speciesTFAny}}))
+assets.add("/quests/generated/pools/sbq_voreTypeAny.config", sb.printJson({{0,voreTypeList}}))
+assets.add("/quests/generated/pools/sbq_infuseTypeAny.config", sb.printJson({{0,infuseTypeList}}))
 assets.add("/recipes/sbqShop/auriShopRecipes.config.patch", sb.printJson(potionRecipesPatch))
 
 local occupantSlotCap = assets.json("/sbq.config:occupantSlotCap")

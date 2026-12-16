@@ -95,16 +95,12 @@ QuestRelations.sbq_isSBQ = defineQueryRelation("sbq_isSBQ", true) {
 }
 
 -- Check if an entity can be a pred in vore
-QuestRelations.sbq_isPred = defineQueryRelation("sbq_isPred", true) {
+QuestRelations.sbq_isPred = defineQueryRelation("sbq_isVorePred", true) {
 	-- We're given an NPC and a vore type, so see if they are a pred for that type
-	[case(1, Entity, NonNil)] = function(self, entity, predType)
-		local isPred = false
-		local settings = entity:callScript("status.statusProperty", "sbqPublicSettings") or {}
-		if settings.vorePrefs and settings.vorePrefs[predType] then
-			isPred = settings.vorePrefs[predType].pred or false
-		end
-		if xor(self.negated, isPred) then
-			return { { entity, predType } }
+	[case(1, Entity, NonNil)] = function(self, entity, voreType)
+		local v = entity:callScript("sbq.getSetting", "vorePrefs", voreType, "pred")
+		if xor(self.negated, v) then
+			return { { entity, voreType } }
 		end
 		return Relation.empty
 	end,
@@ -146,16 +142,12 @@ QuestRelations.sbq_isPred = defineQueryRelation("sbq_isPred", true) {
 }
 
 -- Check if an entity can be prey in vore
-QuestRelations.sbq_isPrey = defineQueryRelation("sbq_isPrey", true) {
+QuestRelations.sbq_isPrey = defineQueryRelation("sbq_isVorePrey", true) {
 	-- We're given an NPC and a vore type, so see if they are a prey for that type
 	[case(1, Entity, NonNil)] = function(self, entity, preyType)
-		local isPrey = false
-		local settings = entity:callScript("status.statusProperty", "sbqPublicSettings") or {}
-		if settings.vorePrefs and settings.vorePrefs[preyType] then
-			isPrey = settings.vorePrefs[preyType].prey or false
-		end
-		if xor(self.negated, isPrey) then
-			return { { entity, preyType } }
+		local v = entity:callScript("sbq.getSetting", "vorePrefs", voreType, "prey")
+		if xor(self.negated, v) then
+			return { { entity, voreType } }
 		end
 		return Relation.empty
 	end,
@@ -200,9 +192,8 @@ QuestRelations.sbq_isPrey = defineQueryRelation("sbq_isPrey", true) {
 -- Check if the NPC can be transformed into a different species
 QuestRelations.sbq_canTransformSpecies = defineQueryRelation("sbq_canTransformSpecies", true) {
 	[case(1, Entity)] = function(self, npc)
-		local settings = npc:callScript("status.statusProperty", "sbqPublicSettings") or {}
-		local canTransformSpecies = settings.speciesTF
-		if xor(self.negated, canTransformSpecies) then
+		local v = npc:callScript("sbq.getSetting", "speciesTF")
+		if xor(self.negated, v) then
 			return { { npc } }
 		end
 		return Relation.empty
@@ -210,6 +201,38 @@ QuestRelations.sbq_canTransformSpecies = defineQueryRelation("sbq_canTransformSp
 
 	default = Relation.some
 }
+
+-- Check if quest giver has any actions sending prey to belly
+QuestRelations.sbq_voreActionsLocation = defineQueryRelation("sbq_voreActionsLocation", true) {
+	-- We're given an NPC and a vore type, so see if they are a pred for that type
+	[case(1, Entity, NonNil)] = function(self, entity, locationName)
+		local actionlist = {}
+		local sbqActionData = entity:callScript("status.statusProperty", "sbqActionData") or {}
+		for k, v in pairs(sbqActionData) do
+			if (v.script == "tryVore") and xor(self.negated, (v.location == locationName) and (entity:callScript("sbq.actionAvailable", k) or {})[1]) then
+				table.insert(actionlist, k)
+			end
+		end
+		if #actionlist > 0 then
+			return { { entity, locationName } }
+		end
+		return Relation.empty
+	end,
+
+	-- Invalid values given? Not a pred.
+	default = Relation.empty
+}
+
+QuestRelations.sbq_voreLocation = defineQueryRelation("sbq_voreLocation", true) {
+	-- We're given an NPC and a vore type, so see if they are a pred for that type
+	[case(1, Nil, NonNil)] = function(self, _, locationName)
+		return { { locationName, locationName } }
+	end,
+
+	-- Invalid values given? Not a pred.
+	default = Relation.empty
+}
+
 
 local _maybeGenerateQuest = maybeGenerateQuest
 function maybeGenerateQuest(...)

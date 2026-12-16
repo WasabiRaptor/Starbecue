@@ -5,6 +5,7 @@ require"/scripts/any/SBQ_vore_main.lua"
 require"/scripts/any/SBQ_dialogue.lua"
 require"/scripts/any/SBQ_dialogue_scripts.lua"
 require"/scripts/actor/SBQ_hunting.lua"
+require"/scripts/npc/SBQ_gen_quest.lua"
 
 local old = {
 	init = init,

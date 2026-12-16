@@ -173,6 +173,7 @@ function init()
 	end)
 
 	message.setHandler("sbqRefreshLocationData", function(_, _, id, locationData, newOccupantData)
+		world.sendEntityMessage(player.id(), "sbqQuestRefreshLocation", id, locationData, newOccupantData)
 		sbq.setCurrentLocationData(id, locationData, newOccupantData)
 		player.setProperty("sbqPredPortrait", world.entityPortrait(id, "full"))
 		player.setProperty("sbqPredWarpAttempted", 0)

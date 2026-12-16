@@ -449,7 +449,9 @@ function sbq._State:refreshActions()
 		if action then
 			publicActionData[k] = {
 				targetSettings = action.targetSettings,
-				settings = action.settings
+				settings = action.settings,
+				script = action.script,
+				location = action.location
 			}
 		end
 	end
@@ -1761,7 +1763,7 @@ function sbq._Occupant:remove(reason)
 	end
 	sbq.Occupants.refreshOccupantModifiers = true
 	if reason ~= "occupantDump" then
-		self:sendEntityMessage("sbqReleased")
+		self:sendEntityMessage("sbqRefreshLocationData")
 	end
 	sbq.Occupants.queueHudRefresh = true
 	if not sbq.Occupants.checkActiveOccupants() then sbq.SpeciesScript:queueAction("lockDownClear", self.entityId) end
