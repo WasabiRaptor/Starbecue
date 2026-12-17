@@ -2165,6 +2165,7 @@ function sbq._Occupant:attemptStruggle(control)
 	local maybeBonus, locationDirection = location:refreshStruggleDirection(self.entityId)
 	local struggleAction, direction = location:getStruggleAction(control)
 	local powerMultiplier = self:stat("powerMultiplier")
+	local maxHealthMultiplier = (status.stat("maxHealth") / 100) -- TODO add callback to get base stat value, not just the effective stat
 	if locationDirection == direction then
 		bonusTime = bonusTime + maybeBonus
 	end
@@ -2186,9 +2187,9 @@ function sbq._Occupant:attemptStruggle(control)
 		end
 		if (bonusTime > 0) then
 			if not self:controlHeld("Walk") then
-				status.modifyResource("energy", -(struggleAction.predCost or sbq.config.predStruggleCost) * powerMultiplier)
+				status.modifyResource("energy", -(struggleAction.predCost or sbq.config.predStruggleCost) * powerMultiplier / maxHealthMultiplier)
 			end
-			if not self:overConsumeResource("energy", (struggleAction.preyCost or sbq.config.preyStruggleCost) * powerMultiplier ) then return end
+			if not self:overConsumeResource("energy", (struggleAction.preyCost or sbq.config.preyStruggleCost) * maxHealthMultiplier ) then return end
 
 			for k, v in pairs(struggleAction.givePreyResource or {}) do
 				self:giveResource(k,v)
