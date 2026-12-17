@@ -2479,7 +2479,7 @@ function sbq._Occupant:capture(tempCapture)
 	local entityType = self.entity:type()
 	if not ((entityType == "player") or (entityType == "npc")) then return false, "invalidEntityType" end
 	if tempCapture then
-		local newCapturedOccupant = _CapturedOccupant.new(self:save()) 
+		local newCapturedOccupant = _CapturedOccupant.new(self:save())
 		table.insert(sbq.Occupants.captured, newCapturedOccupant)
 		table.insert(self:getLocation().occupancy.captured, newCapturedOccupant)
 		self:remove("captured")
@@ -2591,7 +2591,7 @@ function sbq._Occupant:save()
 
 		progressBar = self.progressBar,
 	}
-			
+
 	return root.makeCurrentVersionedJson("sbqCapturedOccupant", newCapturedOccupant)
 end
 
@@ -2790,7 +2790,7 @@ function _CapturedOccupant:sendPreyWarpRequest()
 				self:remove("entityFound")
 				self:insert(response.playerId, true)
 			elseif response.reason then
-				sbq.logInfo(("Prey request succeeded but was denied: %s"):format(reason))
+				sbq.logInfo(("Prey request succeeded but was denied: %s"):format(response.reason))
 				self:remove("preyRequestDenied")
 			end
 		end
