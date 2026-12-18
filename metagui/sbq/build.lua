@@ -19,8 +19,8 @@ function init() pane.dismiss()
 				local metaguiConfig = guiConfig.___
 				guiConfig.paneLayer = metaguiConfig.paneLayer
 				guiConfig.dismissable = metaguiConfig.dismissable
-				guiConfig.sourceRadius = metaguiConfig.sourceRadius
-				guiConfig.shareSourceEntity = metaguiConfig.shareSourceEntity
+				guiConfig.autoDismissRadius = metaguiConfig.autoDismissRadius
+				guiConfig.dismissPaneFromSourceEntity = metaguiConfig.dismissPaneFromSourceEntity
 				table.insert(guiConfig.scripts, "/metagui/sbq/custom_widgets.lua")
 			end
 			player_interact(type, guiConfig, source)

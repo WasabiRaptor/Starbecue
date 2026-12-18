@@ -794,18 +794,18 @@ function sbq._State:interact(args)
 	local start = ".greeting"
 	local actions = true
 	local occupant = sbq.Occupants.entityId[tostring(args.sourceId)]
-	local sourceRadius
+	local autoDismissRadius
 	if sbq.loungingIn() == args.sourceId then
-		sourceRadius = -1
+		autoDismissRadius = 1000
 		start = ".loungingInteract"
 		actions = false
 	elseif occupant then
 		start = ".occupantInteract"
-		sourceRadius = -1
+		autoDismissRadius = 1000
 	end
 	if sbq.settings.read.interactDialogue and dialogueProcessor and dialogueProcessor.getDialogue(start, args.sourceId) then
 		dialogueProcessor.speakDialogue()
-		return dialogueProcessor.getPlayerDialogueBox(actions, sourceRadius)
+		return dialogueProcessor.getPlayerDialogueBox(actions, autoDismissRadius)
 	elseif occupant then
 		return {"Message", {messageType = "sbqRequestActions", messageArgs = {entity.id(), sbq.actionList("request", args.sourceId)}}}
 	else

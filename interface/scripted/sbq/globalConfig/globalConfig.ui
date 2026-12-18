@@ -8,7 +8,7 @@
 	"minSize" : [256, 256],
 
 	"scripts" : [ "globalConfig.lua" ],
-	"sourceRadius": -1,
+	"autoDismissRadius": 1000,
 	"children" : [
 		{"type" :"panel", "style" :"convex", "expandMode" : [1,1], "children" : [
 			{"expandMode" : [1,1], "mode" : "v"},

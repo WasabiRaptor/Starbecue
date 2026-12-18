@@ -100,7 +100,7 @@ function dialogueProcessor.processDialogueResults(i)
 		),
 		sbq.replaceConfigTags(dialogueProcessor.getPronouns(results.target), { t = "target" })
 	)
-	
+
 	return results
 end
 
@@ -370,14 +370,14 @@ function dialogueProcessor.sendPlayerDialogueBox(actions)
 	end
 end
 
-function dialogueProcessor.getPlayerDialogueBox(actions, sourceRadius)
+function dialogueProcessor.getPlayerDialogueBox(actions, autoDismissRadius)
 	local dialogueBoxData = sb.jsonMerge(sbq.settingsPageData(), {
 		dialogueTree = sbq.dialogueTree,
 		dialogueTreeStart = dialogue.path,
 		noActions = not actions,
 		dialogue = dialogue
 	})
-	return {"ScriptPane", { sourceRadius = sourceRadius, data = {sbq = dialogueBoxData}, gui = { }, scripts = {"/metagui/sbq/build.lua"}, ui = "starbecue:dialogueBox" }, entity.id()}
+	return {"ScriptPane", { autoDismissRadius = autoDismissRadius, data = {sbq = dialogueBoxData}, gui = { }, scripts = {"/metagui/sbq/build.lua"}, ui = "starbecue:dialogueBox" }, entity.id()}
 end
 
 function dialogueProcessor.speakDialogue(callback)

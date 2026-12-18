@@ -911,8 +911,8 @@ function mg.preyDialogueText(eid, pos, text, sound, speed, volume, id, lifetime)
 		textSound = sound,
 		speed = speed,
 		volume = volume,
-		sourceRadius = -1,
-		shareSourceEntity = true,
+		autoDismissRadius = 1000,
+		dismissPaneFromSourceEntity = false,
 	}
 
 	local bm = theme.metrics.borderMargins.contextMenu
@@ -928,7 +928,7 @@ function mg.preyDialogueText(eid, pos, text, sound, speed, volume, id, lifetime)
 	}
 	theme.modifyContextMenu(cfg) -- give theme a chance to edit whatever it likes
 
-	player.interact("ScriptPane", { gui = { }, scripts = {"/metagui/sbq/build.lua"}, config = cfg }, eid or 0)
+	player.interact("ScriptPane", { dismissPaneFromSourceEntity = false, gui = { }, scripts = {"/metagui/sbq/build.lua"}, config = cfg }, eid or 0)
 end
 
 mg.registerUninit(function() -- close any paired menus when this pane closes

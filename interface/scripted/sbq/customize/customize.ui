@@ -5,8 +5,8 @@
 	"icon" : "/interface/scripted/sbq/customize.png",
 	"uniqueBy" : "path",
 	"scripts" : [ "customize.lua" ],
-	"sourceRadius": -1,
-	"shareSourceEntity":true,
+	"autoDismissRadius": 1000,
+	"dismissPaneFromSourceEntity":false,
 	"children" : [
 		{"mode":"v"},
 		{"type":"panel","style":"flat","children":[

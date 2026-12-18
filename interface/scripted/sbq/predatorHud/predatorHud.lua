@@ -352,7 +352,7 @@ end
 ----------------------------------------------------------------------------------------------------------------
 
 function _ENV.settings:onClick()
-	player.interact("ScriptPane", { gui = { }, scripts = {"/metagui/sbq/build.lua"}, ui = "starbecue:playerSettings" })
+	player.interact("ScriptPane", { dismissPaneFromSourceEntity = false, gui = { }, scripts = {"/metagui/sbq/build.lua"}, ui = "starbecue:playerSettings" })
 end
 
 function _ENV.prevLocation:onClick()

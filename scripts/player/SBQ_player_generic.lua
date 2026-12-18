@@ -43,7 +43,7 @@ function init()
 		table.insert(sbq.Occupants.captured, newOccupant)
 	end
 
-	sbq.timer("sbqPreyWarpRequest", 0, function() 
+	sbq.timer("sbqPreyWarpRequest", 0, function()
 		for _, newOccupant in ipairs(sbq.Occupants.captured or {}) do
 			if newOccupant.temp then
 				-- temp captured occupant, we must ask the server to send the real one to us from wherever it is
@@ -124,7 +124,7 @@ function init()
 	end)
 
 	message.setHandler("sbqOpenMetagui", function(_, _, name, sourceEntity, data)
-		player.interact("ScriptPane", { gui = {}, scripts = { "/metagui/sbq/build.lua" }, ui = name, data = data },
+		player.interact("ScriptPane", { dismissPaneFromSourceEntity = false, gui = {}, scripts = { "/metagui/sbq/build.lua" }, ui = name, data = data },
 			sourceEntity)
 	end)
 
@@ -177,7 +177,8 @@ function init()
 		sbq.setCurrentLocationData(id, locationData, newOccupantData)
 		if interface.sendMessage("sbqRefreshLocationData", id, locationData, newOccupantData):result() then return end
 		if not id then return end
-		player.interact("ScriptPane", {
+        player.interact("ScriptPane", {
+			dismissPaneFromSourceEntity = false,
 			baseConfig = "/interface/scripted/sbq/preyHud/preyHud.config",
 			gui = interface.sendMessage("sbqPredHudOpen"):result() and { panefeature = { offset = { -104, 0 } } } or {},
 			locationData = locationData,
@@ -188,7 +189,8 @@ function init()
 	message.setHandler("sbqRefreshHudOccupants", function(_, _, occupants, captured, settingsData)
 		if interface.sendMessage("sbqRefreshHudOccupants", occupants, captured, settingsData):result() then return end
 		player.interact("ScriptPane",
-			{
+            {
+				dismissPaneFromSourceEntity = false,
 				gui = {},
 				scripts = { "/metagui/sbq/build.lua" },
 				data = { occupants = occupants, captured = captured, sbq = settingsData },
@@ -207,7 +209,7 @@ function init()
 		end
 		player.interact("ScriptPane", {
 			baseConfig = "/interface/wr/radialMenu/radialMenu.config",
-			sourceRadius = -1,
+			autoDismissRadius = 1000,
 			options = options,
 			default = {
 				onDown = true,
@@ -241,13 +243,13 @@ function init()
 		}
 		local description = sb.replaceTags(sbq.getString((isDom and ":genericDomPrompt") or ":genericSubPrompt"),
 			{ actionName = sbq.getString(":" .. action), entityName = sbq.entityName(id) })
-		local sourceRadius
+		local autoDismissRadius
 		if (player.loungingIn() == id) or sbq.Occupants.entityId[tostring(id)] then
-			sourceRadius = -1
+			autoDismissRadius = 1000
 		end
 		player.interact("ScriptPane", {
 			baseConfig = "/interface/wr/radialMenu/radialMenu.config",
-			sourceRadius = sourceRadius,
+			autoDismissRadius = autoDismissRadius,
 			options = options,
 			default = {
 				onDown = true,
@@ -273,13 +275,13 @@ function init()
 	end)
 
 	message.setHandler("sbqRequestActions", function(_, _, id, actionList)
-		local sourceRadius
+		local autoDismissRadius
 		if (player.loungingIn() == id) or sbq.Occupants.entityId[tostring(id)] then
-			sourceRadius = -1
+			autoDismissRadius = 1000
 		end
 		player.interact("ScriptPane", {
 			baseConfig = "/interface/wr/radialMenu/radialMenu.config",
-			sourceRadius = sourceRadius,
+			autoDismissRadius = autoDismissRadius,
 			options = sbq.buildActionRequestOptions(id, actionList),
 			default = {
 				onDown = true,
@@ -308,12 +310,12 @@ function init()
 				close = true
 			})
 		end
-		local sourceRadius
+		local autoDismissRadius
 		if (player.loungingIn() == id) or sbq.Occupants.entityId[tostring(id)] then
-			sourceRadius = -1
+			autoDismissRadius = 1000
 		end
 		player.interact("ScriptPane", {
-			sourceRadius = sourceRadius,
+			autoDismissRadius = autoDismissRadius,
 			baseConfig = "/interface/wr/radialMenu/radialMenu.config",
 			options = options,
 			default = {
@@ -354,7 +356,7 @@ function init()
 		return {
 			playerId = player.id()
 		}
-		
+
 	end)
 
 	sbq.timer("preyMissingWaitPrompt", 60)

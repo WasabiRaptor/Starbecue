@@ -7,8 +7,8 @@
 	"icon" : "helpCodex.png",
 	"uniqueBy" : "path",
 	"scripts" : [ "help.lua" ],
-	"sourceRadius": -1,
-	"shareSourceEntity":true,
+	"autoDismissRadius": 1000,
+	"dismissPaneFromSourceEntity":false,
 	"children" : [
 		{ "type" : "tabField", "id" : "mainTabField", "layout" : "vertical", "tabs" : [
 			// { "type" : "tab", "id" : "FAQ", "title" : ":helpTabFAQ", "visible" : true, "color" : "ff00ff", "contents" : [

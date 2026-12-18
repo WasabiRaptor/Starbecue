@@ -8,8 +8,8 @@
 	"icon" : "/items/active/sbqNominomicon/indicator.png",
 	"uniqueBy" : "path",
 	"scripts" : [ "genericConfig.lua" ],
-	"sourceRadius": -1,
-	"shareSourceEntity":true,
+	"autoDismissRadius": 1000,
+	"dismissPaneFromSourceEntity":false,
 	"children" : [
 		{"mode":"v"}
 	]

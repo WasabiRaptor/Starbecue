@@ -79,7 +79,7 @@ function _ENV.settings:onClick()
 		if (not data) or ((not player.isAdmin()) and data.parentEntityData[2] and (player.uniqueId() ~= data.parentEntityData[1])) then
 			sbq.playErrorSound()
 		end
-		player.interact("ScriptPane", { gui = {}, scripts = { "/metagui/sbq/build.lua" }, data = {sbq = data}, ui =  ("starbecue:entitySettings") }, pane.sourceEntity())
+		player.interact("ScriptPane", { dismissPaneFromSourceEntity = false, gui = {}, scripts = { "/metagui/sbq/build.lua" }, data = {sbq = data}, ui =  ("starbecue:entitySettings") }, pane.sourceEntity())
 	end, function ()
 		sbq.playErrorSound()
 	end)
@@ -170,7 +170,7 @@ local function scaleMat3(mat, scalar)
 			mat[1][2] * scalar[1],
 			mat[1][3] * scalar[1],
 		},
-		{			
+		{
 			mat[2][1] * scalar[2],
 			mat[2][2] * scalar[2],
 			mat[2][3] * scalar[2],
