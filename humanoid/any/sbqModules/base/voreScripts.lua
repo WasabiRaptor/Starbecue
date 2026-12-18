@@ -553,7 +553,7 @@ function default:digested(name, action, target, item, digestType, drop, ...)
 			item.parameters.predName = sbq.entityName(entity.id())
 			item.parameters.predUuid = entity.uniqueId()
 			item.parameters.predPronouns = sbq.getPublicProperty(entity.id(), "sbqPronouns")
-			if humanoid then
+			if sbq.humanoidIdentity then
 				item.parameters.predIdentity = sbq.humanoidIdentity()
 			end
 			if item.name and sbq.settings:get(digestType.."Drops") and drop then
