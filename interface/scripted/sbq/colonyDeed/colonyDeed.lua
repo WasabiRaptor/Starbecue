@@ -167,13 +167,7 @@ function sbq.refreshDeedPage()
 	storage.occupier.orderFurniture = nil
 	for i, tenant in ipairs(storage.occupier.tenants or {}) do
 		local name = ((tenant.overrides or {}).identity or {}).name or ""
-		local portrait
-		local id -- = world.uniqueEntityId(tenant.uniqueId)
-		if id then
-			portrait = world.entityPortrait(id, "full")
-		else
-			portrait = root.npcPortrait("full", tenant.species, tenant.type, tenant.level or 1, tenant.seed, tenant.overrides)
-		end
+		local portrait = root.npcPortrait("full", tenant.species, tenant.type, tenant.level or 1, tenant.seed, tenant.overrides)
 		local canvasSize = {43,60}
 		if portrait then
 			local bounds = rect.size(root.jsonDrawablesBoundBox(portrait, true) or {0,0,0,0})
@@ -190,13 +184,13 @@ function sbq.refreshDeedPage()
 			end
 		end
 
-		local panel = { type = "panel", expandMode = { 0, 0 }, style = "flat", color = (not id) and "FF0000", children = {
+		local panel = { type = "panel", expandMode = { 0, 0 }, style = "flat", children = {
 			{ mode = "vertical", expandMode = { 0, 0 } },
 			{ type = "canvas", id = "tenant" .. i .. "Canvas", size = canvasSize, expandMode = { 0, 0 } },
 			{
 				{ expandMode = { 0, 0 }},
 				{ type = "label", text = name, align = "center", inline = true },
-				{ type = "iconButton", id = "tenant" .. i.. "Customize", image = "/interface/scripted/sbq/customize.png", toolTip = ":customize", visible = id and world.getNpcScriptParameter(id, "sbqIsCustomizable") or false }
+				{ type = "iconButton", id = "tenant" .. i.. "Customize", image = "/interface/scripted/sbq/customize.png", toolTip = ":customize", visible = true }
 			},
 			{ type = "button", caption = ":settings", id = "tenant" .. i .. "Settings", size = {canvasSize[1],15}, expandMode = { 0, 0 }},
 			{ type = "label", id = "tenant" .. i .. "Stolen", text = sbq.getString(":stolenBy"):format((tenant.stolenBy or {}).name), align = "center", inline = true, width = canvasSize[1] },
@@ -234,32 +228,40 @@ function sbq.refreshDeedPage()
 			canvas:drawJsonDrawables(portrait, vec2.sub(vec2.div(canvasWidget.size, 2), center))
 		end
 		function settings:onClick()
-			local id -- = world.uniqueEntityId(tenant.uniqueId)
-			if not id then sbq.playErrorSound() return end
-			sbq.addRPC(world.sendEntityMessage(id, "sbqSettingsPageData", player.id()), function(data)
+			sbq.addRPC(world.sendEntityMessage(tenant.uniqueId, "sbqSettingsPageData", player.id()), function(data)
 				if (not data) or ((not player.isAdmin()) and data.parentEntityData[2] and (entity.uniqueId() ~= data.parentEntityData[1])) then
 					sbq.playErrorSound()
 				end
-				player.interact("ScriptPane", { gui = {}, scripts = { "/metagui/sbq/build.lua" }, data = {sbq = data}, ui =  ("starbecue:entitySettings") }, id)
+				player.interact("ScriptPane", { gui = {}, scripts = { "/metagui/sbq/build.lua" }, data = {sbq = data}, ui =  ("starbecue:entitySettings") }, data.entityId)
 			end, function ()
 				sbq.playErrorSound()
 			end)
 		end
 		function customize:onClick()
-			local id -- = world.uniqueEntityId(tenant.uniqueId)
-			if not id then sbq.playErrorSound() return end
-			local entityUserData = world.entity(id)
-			local entityType = entityUserData:type()
-			if (entityType == "npc") then
-				player.interact("ScriptPane",{
-					gui = {},
-					scripts = { "/metagui/sbq/build.lua" },
-					data = { identity = entityUserData:humanoidIdentity(), parameters = entityUserData:getHumanoidParameters() },
-					ui = "starbecue:customize"
-				}, id)
-			else
-				interface.queueMessage("This will be implemented later")
-			end
+			sbq.addRPC(world.sendEntityMessage(tenant.uniqueId, "sbqGetEntityId"), function(id)
+				if not id then sbq.playErrorSound() return end
+				local entityUserData = world.entity(id)
+				local entityType = entityUserData:type()
+				if (entityType == "npc") then
+					if not world.getNpcScriptParameter(id, "sbqIsCustomizable") then
+						interface.queueMessage(sbq.getString(":cannotCustomize"))
+						sbq.playErrorSound()
+					end
+
+					player.interact("ScriptPane",{
+						gui = {},
+						scripts = { "/metagui/sbq/build.lua" },
+						data = { identity = entityUserData:humanoidIdentity(), parameters = entityUserData:getHumanoidParameters() },
+						ui = "starbecue:customize"
+					}, id)
+				else
+					interface.queueMessage(sbq.getString(":cannotCustomize"))
+					sbq.playErrorSound()
+				end
+			end, function ()
+				sbq.playErrorSound()
+			end)
+
 		end
 
 	end
