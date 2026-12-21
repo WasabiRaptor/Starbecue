@@ -18,6 +18,7 @@ function addScript(config, path, script)
 end
 
 function patch(config, path)
+	local metadata = assets.sourceMetadata(assets.origin(path))
 	if config.sbqCompatible == false then
 		return sb.jsonMerge(config, {
 			humanoidOverrides = {
@@ -71,7 +72,7 @@ function patch(config, path)
 	end
 
 	if (not config.sbqPartImages) then
-		sb.logInfo("[SBQ] species '%s' has no part images defined, defining placeholder images.", config.kind)
+		sb.logInfo("[SBQ] species '%s' from '%s' has no part images defined, defining placeholder images.", config.kind, metadata.name)
 		config.sbqPartImages = assets.json("/species/sbq/placeholderImages.config")
 	end
 	if type(sb.jsonQuery(config, "humanoidOverrides.sbqConfig.modules")) == "string" then

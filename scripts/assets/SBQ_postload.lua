@@ -356,7 +356,8 @@ end
 for _, path in ipairs(speciesFiles) do
 	local success, error = pcall(setupSpecies, path)
 	if not success then
-		sb.logError("[SBQ] Error while setting up '%s'\n%s", path, error)
+		local metadata = assets.sourceMetadata(assets.origin(path))
+		sb.logError("[SBQ] Error while setting up '%s' from '%s'\n%s", path, metadata.name, error)
 		assets.patch(path, "/scripts/humanoid/SBQ_postload_error.patch")
 	end
 end
