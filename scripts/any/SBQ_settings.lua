@@ -629,7 +629,7 @@ end
 function sbq.settingsPageData(...)
 	local settingsPageData = {
 		settingsPageName = sbq.entityName(entity.id()),
-		entityId = entity.id(),
+		sourceEntityId = entity.id(),
 
 		settingsConfig = sbq.settings.settingsConfig,
 		storedSettings = sbq.settings:save(),

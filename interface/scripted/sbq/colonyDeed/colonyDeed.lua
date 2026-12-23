@@ -232,7 +232,7 @@ function sbq.refreshDeedPage()
 				if (not data) or ((not player.isAdmin()) and data.parentEntityData[2] and (entity.uniqueId() ~= data.parentEntityData[1])) then
 					sbq.playErrorSound()
 				end
-				player.interact("ScriptPane", { gui = {}, scripts = { "/metagui/sbq/build.lua" }, data = {sbq = data}, ui =  ("starbecue:entitySettings") }, data.entityId)
+				player.interact("ScriptPane", { gui = {}, scripts = { "/metagui/sbq/build.lua" }, data = {sbq = data}, ui =  ("starbecue:entitySettings") }, data.sourceEntityId)
 			end, function ()
 				sbq.playErrorSound()
 			end)
