@@ -11,7 +11,6 @@ function init()
 end
 
 function sbq.widgetScripts.setParameter(value, setting)
-    sb.logInfo(value)
     local path = parameterPath[setting]
     sbq.setPath(parameters, path, value)
     world.sendEntityMessage(pane.sourceEntity(), "sbqSetConfigParameter", path[1], parameters[path[1]])
