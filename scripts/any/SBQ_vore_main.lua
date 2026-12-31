@@ -1919,11 +1919,11 @@ function sbq._Occupant:update(dt)
 			table.remove(v.time)
 			v.last = held
 			if held then
-				table.insert(self.lastControlPressed, k)
+				table.insert(self.lastControlPressed, 1, k)
 				table.remove(self.lastControlPressed)
 				self:controlPressed(k, v.time[2])
 			else
-				table.insert(self.lastControlReleased, k)
+				table.insert(self.lastControlReleased, 1, k)
 				table.remove(self.lastControlReleased)
 				self:controlReleased(k, v.time[2])
 			end
@@ -2318,8 +2318,6 @@ function sbq._Occupant:controlPressed(control, time)
 			sbq.SpeciesScript:emergencyEscape(self)
 			return
 		end
-	elseif control == "Walk" then
-		self.ineffectiveStruggles = not self.ineffectiveStruggles
 	elseif control == "Interact" then
 		self:sendEntityMessage("sbqInteractWith", entity.id())
 		return
@@ -2428,8 +2426,15 @@ function sbq._Occupant:controlHeldTime(control)
 	return self.controls[control].time[1]
 end
 function sbq._Occupant:controlDoubleTap(control)
-	if self.controls[control].last == false and (self.lastControlPressed[1] == control) and (self.lastControlPressed[2] == control) and (self.lastControlReleased[1] == control) and (self.lastControlReleased[2] == control) then
-		return (self.controls[control].time[2] < 0.5) and (self.controls[control].time[3] < 0.5) and (self.controls[control].time[4] < 0.5)
+	if (self.controls[control].last == false) 
+	and (self.lastControlPressed[1] == control) 
+	and (self.lastControlPressed[2] == control) 
+	and (self.lastControlReleased[1] == control) 
+	and (self.lastControlReleased[2] == control) 
+	then
+		return (self.controls[control].time[2] < sbq.config.doubleTapTime) 
+		and (self.controls[control].time[3] < (sbq.config.doubleTapTime + 1)) 
+		and (self.controls[control].time[4] < sbq.config.doubleTapTime)
 	end
 	return false
 end

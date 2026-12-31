@@ -9,6 +9,7 @@ local colors = {
 	default = {"404040", "6a6a6a"},
 	white = {"8e8e8e", "ffffff"},
 	black = {"404040", "000000"}, -- 'light' is actually darker here, for contrast
+	darkgrey = {"202020", "3a3a3a"},
 	red = {"6d0000", "b60000"},
 	orange = {"764100", "d17300"},
 	yellow = {"7c7100", "ddc900"},
@@ -69,9 +70,8 @@ function init()
 	indicator = widget.bindCanvas("indicator")
 
 	message.setHandler("sbqRefreshLocationData", function(_, _, id, locationData, newOccupantData)
-		if not id then pane.dismiss() end
+		if (not id) or (not locationData) or (not newOccupantData) then pane.dismiss() end
 		if id ~= pane.sourceEntity() then pane.dismiss() end
-		world.sendEntityMessage(player.id(), "sbqSetCurrentLocationData", id, locationData, newOccupantData)
 		processLocationData(locationData, newOccupantData)
 		return true
 	end)
@@ -113,7 +113,7 @@ function update( dt )
 
 	-- buttons
 	local lockDown = entityUserData:statPositive("sbqLockDown") and "black"
-	local ineffective = status.statPositive("sbqIneffectiveStruggles") and "default"
+	local ineffective = status.statPositive("sbqIneffectiveStruggles") and "darkgrey"
 	local overrideIndicator = lockDown or ineffective
 	indicateButton("interact", world.isEntityInteractive(pane.sourceEntity()) and "default" )
 	indicateButton("up", (buttons.up and overrideIndicator) or buttons.up )
@@ -241,7 +241,5 @@ function update( dt )
 end
 
 function uninit()
-	if pane.sourceEntity() and world.entityExists(pane.sourceEntity()) then
-		world.sendEntityMessage(pane.sourceEntity(), "indicatorClosed", player.id())
-	end
+	entityUserData = nil
 end
