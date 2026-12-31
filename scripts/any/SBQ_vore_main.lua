@@ -1592,17 +1592,20 @@ function sbq.Occupants.newOccupant(entityId, size, location, subLocation, flags)
 		locationStore = {},
 		persistentStatusEffects = jarray(),
 		progressBarTime = 0,
+		lastControlPressed = {false,false,false,false},
+		lastControlReleased = { false, false, false, false },
+		ineffectiveStruggles = false,
 		controls = {
-			Left = { last = false, time = 0 },
-			Right = { last = false, time = 0 },
-			Up = { last = false, time = 0 },
-			Down = { last = false, time = 0 },
-			PrimaryFire = { last = false, time = 0 },
-			AltFire = { last = false, time = 0 },
-			Special1 = { last = false, time = 0 },
-			Special2 = { last = false, time = 0 },
-			Special3 = { last = false, time = 0 },
-			Walk = { last = false, time = 0 }, -- shift
+			Left = { last = false, time = {0,0,0,0} },
+			Right = { last = false, time = {0,0,0,0} },
+			Up = { last = false, time = {0,0,0,0} },
+			Down = { last = false, time = {0,0,0,0} },
+			PrimaryFire = { last = false, time = {0,0,0,0} },
+			AltFire = { last = false, time = {0,0,0,0} },
+			Special1 = { last = false, time = {0,0,0,0} },
+			Special2 = { last = false, time = {0,0,0,0} },
+			Special3 = { last = false, time = {0,0,0,0} },
+			Walk = { last = false, time = {0,0,0,0} }, -- shift
 			-- Interact = { last = false, time = 0 }
 		}
 	}
@@ -1665,17 +1668,20 @@ function sbq.Occupants.insertOccupant(newOccupant, force)
 		locationStore = {},
 		persistentStatusEffects = jarray(),
 		progressBarTime = 0,
+		lastControlPressed = {false,false,false,false},
+		lastControlReleased = {false,false,false,false},
+		ineffectiveStruggles = false,
 		controls = {
-			Left = { last = false, time = 0 },
-			Right = { last = false, time = 0 },
-			Up = { last = false, time = 0 },
-			Down = { last = false, time = 0 },
-			PrimaryFire = { last = false, time = 0 },
-			AltFire = { last = false, time = 0 },
-			Special1 = { last = false, time = 0 },
-			Special2 = { last = false, time = 0 },
-			Special3 = { last = false, time = 0 },
-			Walk = { last = false, time = 0 }, -- shift
+			Left = { last = false, time = {0,0,0,0} },
+			Right = { last = false, time = {0,0,0,0} },
+			Up = { last = false, time = {0,0,0,0} },
+			Down = { last = false, time = {0,0,0,0} },
+			PrimaryFire = { last = false, time = {0,0,0,0} },
+			AltFire = { last = false, time = {0,0,0,0} },
+			Special1 = { last = false, time = {0,0,0,0} },
+			Special2 = { last = false, time = {0,0,0,0} },
+			Special3 = { last = false, time = {0,0,0,0} },
+			Walk = { last = false, time = {0,0,0,0} }, -- shift
 			-- Interact = { last = false, time = 0 }
 		}
 	}, newOccupant)
@@ -1907,15 +1913,20 @@ function sbq._Occupant:update(dt)
 	for k, v in pairs(self.controls) do
 		local held = self:controlHeld(k)
 		if v.last == held then
-			v.time = v.time + dt
+			v.time[1] = v.time[1] + dt
 		else
-			if held then
-				self:controlPressed(k, v.time)
-			else
-				self:controlReleased(k, v.time)
-			end
-			v.time = 0
+			table.insert(v.time, 1, 0)
+			table.remove(v.time)
 			v.last = held
+			if held then
+				table.insert(self.lastControlPressed, k)
+				table.remove(self.lastControlPressed)
+				self:controlPressed(k, v.time[2])
+			else
+				table.insert(self.lastControlReleased, k)
+				table.remove(self.lastControlReleased)
+				self:controlReleased(k, v.time[2])
+			end
 		end
 	end
 	self:checkStruggleDirection(dt)
@@ -1982,6 +1993,7 @@ function sbq._Occupant:refreshLocation(name, subLocation, force)
 		{ stat = "sbqDigestTick", amount = math.floor(status.stat(location.powerMultiplier or "powerMultiplier")) },
 		{ stat = "sbqDigestingPower", amount = status.stat(location.powerMultiplier or "powerMultiplier") },
 		{ stat = "sbqDisplayEffect", amount = sbq.settings.read.displayEffect and 1 or 0 },
+		{ stat = "sbqIneffectiveStruggles", amount = self.ineffectiveStruggles and 1 or 0 },
 	}
 	util.appendLists(persistentStatusEffects, sbq.voreConfig.prey.statusEffects or sbq.config.prey.statusEffects)
 	if self.flags.infused then
@@ -2186,7 +2198,7 @@ function sbq._Occupant:attemptStruggle(control)
 				sbq.SpeciesScript:doAnimations(struggleAction.pressAnimations, { s_direction = direction }, self.entityId)
 		end
 		if (bonusTime > 0) then
-			if not self:controlHeld("Walk") then
+			if not (self:controlHeld("Walk") or self.ineffectiveStruggles) then
 				status.modifyResource("energy", -(struggleAction.predCost or sbq.config.predStruggleCost) * powerMultiplier / maxHealthMultiplier)
 			end
 			if not self:overConsumeResource("energy", (struggleAction.preyCost or sbq.config.preyStruggleCost) * maxHealthMultiplier ) then return end
@@ -2246,7 +2258,7 @@ function sbq._Occupant:checkStruggleDirection(dt)
 		local oldMultiplier = self.sizeMultiplier
 		local compression = self.locationSettings.compression
 
-		if not (self:controlHeld("Walk") or self:resourceLocked("energy")) then
+		if not (self:controlHeld("Walk") or self.ineffectiveStruggles or self:resourceLocked("energy")) then
 			if not self:consumeResource("energy", ((self.struggleAction or {}).preyCost or sbq.config.preyStruggleCost) * powerMultiplier * dt, true) then return end
 			if compression == "time" then
 				self.sizeMultiplier = math.min(1, self.sizeMultiplier + (self:stat("powerMultiplier") * dt * sbq.config.compressionRate))
@@ -2274,7 +2286,7 @@ end
 
 function sbq._Occupant:tryStruggleAction(inc, bonusTime)
 	if (not self.struggleAction) or (not self:active())
-		or self:controlHeld("Walk") or self:resourceLocked("energy")
+		or self:controlHeld("Walk") or self.ineffectiveStruggles or self:resourceLocked("energy")
 		or (status.statPositive("sbqLockDown") and (status.resource("energy") > 0))
 	then return false end
 	if status.statPositive("sbqLockDown") then sbq.SpeciesScript:queueAction("lockDownClear", self.entityId) end
@@ -2306,6 +2318,8 @@ function sbq._Occupant:controlPressed(control, time)
 			sbq.SpeciesScript:emergencyEscape(self)
 			return
 		end
+	elseif control == "Walk" then
+		self.ineffectiveStruggles = not self.ineffectiveStruggles
 	elseif control == "Interact" then
 		self:sendEntityMessage("sbqInteractWith", entity.id())
 		return
@@ -2313,6 +2327,12 @@ function sbq._Occupant:controlPressed(control, time)
 	self:attemptStruggle(control)
 end
 function sbq._Occupant:controlReleased(control, time)
+	if control == "Walk" then
+		if self:controlDoubleTap("Walk") then
+			self.ineffectiveStruggles = not self.ineffectiveStruggles
+			self:refreshLocation(self.location,self.subLocation,true)
+		end
+	end
 	self:releaseStruggle(control)
 end
 
@@ -2405,8 +2425,15 @@ function sbq._Occupant:controlHeld(...)
 	return loungeable.controlHeld(self.seat, ...)
 end
 function sbq._Occupant:controlHeldTime(control)
-	return self.controls[control].time
+	return self.controls[control].time[1]
 end
+function sbq._Occupant:controlDoubleTap(control)
+	if self.controls[control].last == false and (self.lastControlPressed[1] == control) and (self.lastControlPressed[2] == control) and (self.lastControlReleased[1] == control) and (self.lastControlReleased[2] == control) then
+		return (self.controls[control].time[2] < 0.5) and (self.controls[control].time[3] < 0.5) and (self.controls[control].time[4] < 0.5)
+	end
+	return false
+end
+
 function sbq._Occupant:aimPosition(...)
 	return loungeable.aimPosition(self.seat, ...)
 end

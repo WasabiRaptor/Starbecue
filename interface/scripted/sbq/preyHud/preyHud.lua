@@ -113,15 +113,17 @@ function update( dt )
 
 	-- buttons
 	local lockDown = entityUserData:statPositive("sbqLockDown") and "black"
+	local ineffective = status.statPositive("sbqIneffectiveStruggles") and "default"
+	local overrideIndicator = lockDown or ineffective
 	indicateButton("interact", world.isEntityInteractive(pane.sourceEntity()) and "default" )
-	indicateButton("up", (buttons.up and lockDown) or buttons.up )
-	indicateButton("down", (buttons.down and lockDown) or buttons.down )
+	indicateButton("up", (buttons.up and overrideIndicator) or buttons.up )
+	indicateButton("down", (buttons.down and overrideIndicator) or buttons.down )
 
 	local facingRight = entityUserData:facingDirection() == 1
 	local left = (buttons.left or (facingRight and buttons.back) or buttons.front)
-	indicateButton("left", (left and lockDown) or left)
+	indicateButton("left", (left and overrideIndicator) or left)
 	local right = (buttons.right or (facingRight and buttons.front) or buttons.back)
-	indicateButton("right", (right and lockDown) or right )
+	indicateButton("right", (right and overrideIndicator) or right )
 
 	-- bar
 	local s = 0
