@@ -82,6 +82,9 @@ function sbq.init(sbqConfig)
 	message.setHandler("sbqReleaseOccupant", function (_,_, ...)
 		return sbq.releaseOccupant(...)
 	end)
+	message.setHandler("sbqEmergencyEscape", function (_,_, ...)
+		return sbq.emergencyEscape(...)
+	end)
 	sbq_animator.transforms = {}
 	sbq.reloadVoreConfig(sbqConfig)
 end
@@ -287,6 +290,10 @@ end
 function sbq.releaseOccupant(id, ...)
 	if not sbq.SpeciesScript.active then return {false, "inactive"} end
 	return {sbq.SpeciesScript:releaseOccupant(id, ...)}
+end
+function sbq.emergencyEscape(id, ...)
+	if not sbq.SpeciesScript.active then return {false, "inactive"} end
+	return {sbq.SpeciesScript:emergencyEscape(id, ...)}
 end
 
 -- transformation handling
@@ -899,9 +906,13 @@ function sbq._State:interactAction(args)
 	end
 end
 
-function sbq._State:emergencyEscape(occupant)
-	world.spawnProjectile("sbqMemeExplosion", occupant:position())
-	occupant:remove("emergencyEscape")
+function sbq._State:emergencyEscape(id)
+	local occupant = sbq.Occupants.entityId[tostring(id)]
+	if occupant then
+		world.spawnProjectile("sbqMemeExplosion", occupant:position())
+		occupant:remove("emergencyEscape")
+	end
+	return true
 end
 
 function sbq._State:climax(entityId)
@@ -2315,7 +2326,7 @@ end
 function sbq._Occupant:controlPressed(control, time)
 	if control == "Jump" then
 		if self:controlHeld("Walk") and self:controlHeld("Down") then
-			sbq.SpeciesScript:emergencyEscape(self)
+			sbq.SpeciesScript:emergencyEscape(self.entityId)
 			return
 		end
 	elseif control == "Interact" then

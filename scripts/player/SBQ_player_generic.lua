@@ -496,10 +496,10 @@ function sbqCommands.config()
 	return "[SBQ] ".. sbq.getString(":openedConfig")
 end
 function sbqCommands.escape()
-	if player.loungingIn() then
-		world.sendEntityMessage(player.loungingIn(), "sbqReleaseOccupant", player.id())
+	local loungingIn = player.loungingIn()
+	if loungingIn then
+		world.sendEntityMessage(loungingIn, "sbqEmergencyEscape", player.id())
 	end
-	world.sendEntityMessage(player.id(), "sbqReleased")
 end
 function sbqCommands.settieredupgrade(...)
 	sbq.upgrades:setTiered(...)
