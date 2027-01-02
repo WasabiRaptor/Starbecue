@@ -100,9 +100,10 @@ function build(directory, config, parameters, level, seed)
 end
 
 function setupReplaceColors(config, parameters, identity)
-	if not identity then return end
-	local success, speciesFile = pcall(root.speciesConfig, identity.species or "")
-	if not (success and speciesFile) then return end
+	if not (identity and identity.species) then return end
+	local success = root.assetOrigin("/species/"..identity.species..".species")
+	if not success then return end
+	local speciesFile = root.speciesConfig(identity.species)
 	if not speciesFile.baseColorPalette then return end
 	local identityTags = {
 

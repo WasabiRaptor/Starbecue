@@ -116,7 +116,8 @@ function TopMenu:init()
 
 	sortedSpecies = {}
 	for k, v in pairs(speciesIdentites) do
-		if root.speciesConfig(v.species) then
+		local success = root.assetOrigin("/species/"..v.species..".species")
+		if success then
 			table.insert(sortedSpecies, k)
 		end
 	end
@@ -126,13 +127,21 @@ function TopMenu:init()
 
 	for i = 1, sbq.config.transformMenuSlots do
 		local species = favoriteSpecies[i]
-		if species and speciesIdentites[species] and root.speciesConfig(speciesIdentites[species].species) then
-			table.insert(options, {
-				icon = sbq_transform.getPortrait("bust", species),
-				description = sbq_transform.getPortrait("full", species),
-				args = { speciesIdentites[species] },
-				message = "wr_setCurrentIdentity"
-			})
+		if species and speciesIdentites[species] and speciesIdentites[species].species then
+			local success = root.assetOrigin("/species/"..speciesIdentites[species].species..".species")
+			if success then
+				table.insert(options, {
+					icon = sbq_transform.getPortrait("bust", species),
+					description = sbq_transform.getPortrait("full", species),
+					args = { speciesIdentites[species] },
+					message = "wr_setCurrentIdentity"
+				})
+			else
+				sb.logWarn(species.." is missing.")
+				table.insert(options, {
+					locked = true
+				})
+			end
 		else
 			if species then
 				sb.logWarn(species.." is missing.")

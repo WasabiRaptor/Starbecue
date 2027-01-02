@@ -23,8 +23,9 @@ function build(directory, config, parameters, level, seed)
 				config.shortdescription = strings.mysteryPotionName
 				config.description = strings.mysteryPotionDesc
 			else
-				local success, speciesFile = pcall(root.speciesConfig, config.identity.species)
-				if success and speciesFile then
+				local success = root.assetOrigin("/species/"..config.identity.species..".species")
+				if success then
+					local speciesFile = root.speciesConfig(config.identity.species)
 					if speciesFile.sbqCompatible == false then
 						config.shortdescription = sb.replaceTags(strings.invalidPotionName, { species = speciesFile.charCreationTooltip.title, duration = tostring(config.duration) })
 						config.description = sb.replaceTags(strings.invalidPotionDesc, {species = speciesFile.charCreationTooltip.title, duration = tostring(config.duration)})
