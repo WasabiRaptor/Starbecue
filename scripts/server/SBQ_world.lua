@@ -34,7 +34,7 @@ function removeClient(clientId, reason)
 			world.sendEntityMessage(occupantStorage.content.predUUID, "sbqCaptureOccupant", uuid, true)
 		end
 	elseif reason:find("^WarpingPlayer:") then
-		for _, v in ipairs(occupants) do
+		for _, v in ipairs(occupants or {}) do
 			world.sendEntityMessage(v.uniqueId, "sbqAwaitPreyWarpRequest", entityMethods:species())
 		end
 	end
